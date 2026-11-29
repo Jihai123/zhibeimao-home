@@ -116,18 +116,24 @@ export const apiFaqSchema = {
   }))
 };
 
-export const apiBreadcrumbSchema = breadcrumbSchema([
+// Shared by the BreadcrumbList JSON-LD and the visible breadcrumb navigation.
+// Keeping one source prevents the visible trail from drifting away from schema.
+export const apiBreadcrumbItems = [
   { name: '首页', url: SITE_URL },
   { name: 'API 服务', url: `${SITE_URL}/api` }
-]);
+];
 
-export const docsBreadcrumbSchema = breadcrumbSchema([
+export const docsBreadcrumbItems = [
   { name: '首页', url: SITE_URL },
   { name: 'API 服务', url: `${SITE_URL}/api` },
   { name: '接入文档', url: `${SITE_URL}/api/docs` }
-]);
+];
 
-export const aboutBreadcrumbSchema = breadcrumbSchema([
+export const aboutBreadcrumbItems = [
   { name: '首页', url: SITE_URL },
   { name: '关于我们', url: `${SITE_URL}/about` }
-]);
+];
+
+export const apiBreadcrumbSchema = breadcrumbSchema(apiBreadcrumbItems);
+export const docsBreadcrumbSchema = breadcrumbSchema(docsBreadcrumbItems);
+export const aboutBreadcrumbSchema = breadcrumbSchema(aboutBreadcrumbItems);

@@ -32,7 +32,9 @@ def fetch(url, timeout=150):
     fd, tmp = tempfile.mkstemp(prefix="growth-audit-")
     os.close(fd)
     r = subprocess.run(
-        ["curl", "-sSL", "--max-time", str(timeout), "-A", UA, "-o", tmp,
+        ["curl", "-sSL", "--retry", "3", "--retry-all-errors", "--retry-delay", "1",
+         "--retry-max-time", str(timeout + 20),
+         "--max-time", str(timeout), "-A", UA, "-o", tmp,
          "-w", "%{http_code}|%{size_download}|%{time_total}", url],
         capture_output=True, text=True,
     )
@@ -49,7 +51,8 @@ def fetch(url, timeout=150):
         "curl_stderr": r.stderr.strip()[:200],
     }
     head = subprocess.run(
-        ["curl", "-sSI", "-L", "--max-time", "60", "-A", UA, url],
+        ["curl", "-sSI", "-L", "--retry", "3", "--retry-all-errors", "--retry-delay", "1",
+         "--retry-max-time", "80", "--max-time", "60", "-A", UA, url],
         capture_output=True,
     ).stdout.decode("utf-8", "replace")
     return body, head, meta
