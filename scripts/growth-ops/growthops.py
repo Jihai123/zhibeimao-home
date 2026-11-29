@@ -14,7 +14,10 @@ import json
 import os
 import re
 import subprocess
+import ssl
 import tempfile
+import urllib.error
+import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -98,14 +101,52 @@ def _parse_curl(raw: str):
         return status, {"raw": safe_error(payload)}
 
 
+def _urllib_fallback(method: str, url: str, *, headers=None, data=None,
+                     timeout: int = 45, proxy: str = ""):
+    """OpenSSL-backed fallback for hosts where the system curl's Schannel TLS
+    handshake fails through an HTTP proxy (observed on Google API hosts).
+    Returns (status, parsed) using the same shape as curl(). Never logs values.
+    """
+    import urllib.parse
+    hdr = {"User-Agent": UA}
+    for h in headers or []:
+        if ":" in h:
+            k, v = h.split(":", 1)
+            hdr[k.strip()] = v.strip()
+    body = data.encode("utf-8") if data is not None else None
+    req = urllib.request.Request(url, data=body, headers=hdr, method=method)
+    handlers = []
+    if proxy:
+        handlers.append(urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
+    handlers.append(urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+    opener = urllib.request.build_opener(*handlers)
+    try:
+        with opener.open(req, timeout=timeout) as r:
+            raw = r.read().decode("utf-8", "replace")
+            return r.status, _parse_json_or_text(raw)
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode("utf-8", "replace")
+        return e.code, _parse_json_or_text(raw)
+    except Exception as e:
+        return 0, {"raw": safe_error(type(e).__name__ + ": " + str(e)[:120])}
+
+
+def _parse_json_or_text(raw: str):
+    try:
+        return json.loads(raw)
+    except Exception:
+        return {"raw": safe_error(raw)}
+
+
 def curl(method: str, url: str, *, headers: list[str] | None = None,
          data: str | None = None, timeout: int = 45):
     """Return (http_status, parsed_json_or_text).
 
-    Tries the direct path first (needed for Baidu/Bing origins), then falls back
-    to the machine proxy on a connection-level failure (needed for Google APIs).
-    stdout is decoded with replacement so non-UTF-8 upstream bytes cannot crash
-    the reader thread and get misreported as a network outage.
+    Tries the direct path first (needed for Baidu/Bing origins), then the machine
+    proxy over curl, then an OpenSSL-backed urllib fallback (needed when curl's
+    Schannel TLS handshake fails through that proxy). stdout is decoded with
+    replacement so non-UTF-8 upstream bytes cannot crash the reader thread and
+    get misreported as a network outage.
     """
     args = ["curl", "-sS", "--max-time", str(timeout), "--retry", "1",
             "--retry-delay", "1", "--retry-all-errors", "-A", UA,
@@ -137,6 +178,10 @@ def curl(method: str, url: str, *, headers: list[str] | None = None,
                 status2, parsed2 = _parse_curl(raw2)
                 if status2 != 0:
                     return status2, parsed2
+                status3, parsed3 = _urllib_fallback(
+                    method, url, headers=headers, data=data, timeout=timeout, proxy=px)
+                if status3 != 0:
+                    return status3, parsed3
         return status, parsed
     finally:
         if tmp:

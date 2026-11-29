@@ -5,7 +5,8 @@ import { ArrowLeft, ArrowRight, Mail, MessageSquareText } from 'lucide-react';
 
 import { siteLinks } from '@/data/site-links';
 import { StructuredData } from '@/components/StructuredData';
-import { aboutPageSchema, aboutBreadcrumbSchema } from '@/lib/structured-data';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { aboutPageSchema, aboutBreadcrumbSchema, aboutBreadcrumbItems } from '@/lib/structured-data';
 
 export const metadata: Metadata = {
   title: '智享AI工具导航 介绍 | 指北猫',
@@ -42,6 +43,7 @@ export default function AboutPage() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-8">
       <StructuredData data={[aboutPageSchema, aboutBreadcrumbSchema]} />
+      <Breadcrumbs items={aboutBreadcrumbItems} />
       <section className="surface-panel rounded-3xl p-6 md:p-8">
         <Link href="/" className="inline-flex items-center gap-1 text-sm text-cyan-300 transition-colors hover:text-cyan-200">
           <ArrowLeft className="h-4 w-4" />

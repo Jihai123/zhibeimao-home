@@ -6,11 +6,13 @@ import { siteLinks } from '@/data/site-links';
 import { StoreAttributionLink } from '@/components/StoreAttributionLink';
 import { alternativeApiBaseUrl, apiBaseUrl } from '@/data/api-product';
 import { StructuredData } from '@/components/StructuredData';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { CopyButton } from '@/components/CopyButton';
 import {
   apiFaq,
   apiFaqSchema,
   docsBreadcrumbSchema,
+  docsBreadcrumbItems,
   docsPageSchema
 } from '@/lib/structured-data';
 
@@ -116,6 +118,7 @@ export default function ApiDocsPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-8 md:py-12">
       <StructuredData data={[docsPageSchema, docsBreadcrumbSchema, apiFaqSchema]} />
+      <Breadcrumbs items={docsBreadcrumbItems} />
       <Link href="/api" className="inline-flex items-center gap-2 text-sm text-cyan-200 hover:text-white">
         <ArrowLeft className="h-4 w-4" /> 返回 API 产品首页
       </Link>
