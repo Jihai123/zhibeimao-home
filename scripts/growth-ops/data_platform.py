@@ -564,8 +564,37 @@ PLATFORM_NAMES = {
 }
 
 
+def public_snapshot():
+    """Return (snapshot_dict, source_label) for the public-GET section.
+
+    A frozen baseline must never be presented as today's measurement. The daily
+    run can point GROWTH_PUBLIC_SNAPSHOT at the real audit JSON it just captured.
+    """
+    candidates = []
+    env_path = os.environ.get("GROWTH_PUBLIC_SNAPSHOT")
+    if env_path:
+        candidates.append(Path(env_path))
+    candidates += [OPS / "public-snapshot.json", OPS / "baseline-r3.json"]
+    for p in candidates:
+        if not p.exists():
+            continue
+        try:
+            snap = json.loads(p.read_text(encoding="utf-8"))
+            if not snap.get("pages"):
+                continue
+        except Exception:
+            continue
+        if p.name == "baseline-r3.json":
+            return snap, "历史基线 %s（**非当日实测**，采集 UTC %s）" % (
+                p.name, snap.get("captured_at_utc", "unknown"))
+        return snap, "当日公开 GET 快照 %s（采集 UTC %s）" % (
+            p.name, snap.get("captured_at_utc", "unknown"))
+    return None, "无可用公开快照"
+
+
 def build_report(rep: dict, d: dict) -> None:
     w = rep.get("windows", windows())
+    pub, pub_label = public_snapshot()
     lines = [
         "# 两站真实运营数据日报",
         "",
@@ -638,30 +667,47 @@ def build_report(rep: dict, d: dict) -> None:
             lines.append("| — | — | 证据读取失败 | — |")
     lines += ["", "> 一次性占位凭据 / 临时 RSA 密钥仅用于验证协议链路，用完即删；"
               "这些结果**不代表已获得任何平台的授权**。", "",
-              "## 五、无需授权的公开运营指标（实测生产 HTML）", "",
+              "## 五、无需授权的公开运营指标（%s）" % pub_label, "",
               "| 页面 | 响应 | 体积(B) | 完整耗时(s) | JSON-LD | canonical |",
               "|---|---|---|---|---|---|"]
-    bp = OPS / "baseline-r3.json"
-    if bp.exists():
-        try:
-            for p in json.loads(bp.read_text(encoding="utf-8")).get("pages", []):
-                f = p.get("fetch") or {}
-                lines.append("| %s | %s | %s | %s | %s | %s |" % (
-                    p["url"].replace("https://www.", ""),
-                    ",".join(p.get("http_status_chain") or []),
-                    p.get("bytes"), round(f.get("fetch_seconds", 0), 2),
-                    p.get("jsonld_blocks"), "有" if p.get("canonical") else "无"))
-        except Exception:
-            lines.append("| — | — | — | — | — | — |")
+    if pub:
+        for p in pub.get("pages", []):
+            f = p.get("fetch") or {}
+            lines.append("| %s | %s | %s | %s | %s | %s |" % (
+                p["url"].replace("https://www.", ""),
+                ",".join(p.get("http_status_chain") or []),
+                p.get("bytes"), round(f.get("fetch_seconds", 0), 2),
+                p.get("jsonld_blocks"), "有" if p.get("canonical") else "无"))
+    else:
+        lines.append("| — | 无可用快照 | — | — | — | — |")
     lines += ["", "> 公开 GET 可复现的真实性能与 SEO 指标，不依赖任何平台授权，"
-              "也不冒充平台统计流量。", "",
-              "## 六、埋点覆盖事实（本轮实测生产 HTML）",
-              "",
+              "也不冒充平台统计流量；若来源为历史基线，则**不代表当日性能**，"
+              "体积/耗时波动不作改善或劣化结论。", "",
+              "## 六、埋点覆盖事实（与第五节同一份快照）", "",
               "| 站点 | 百度统计 hm.js | GA4 | 说明 |",
-              "|---|---|---|---|",
-              "| 智享AI 首页 | 有 | G-H41YCVV2ZX | 指南页暂无埋点，修复已合并待部署 |",
-              "| 指北猫 | 有 | 无 | 指北猫没有 GA4 埋点，GA4 数据天然 UNKNOWN |",
-              "",
+              "|---|---|---|---|"]
+    if pub:
+        grouped = {"chatgpt5x": [], "zhibeimao": []}
+        for p in pub.get("pages", []):
+            key = "chatgpt5x" if "chatgpt5x.com" in p["url"] else "zhibeimao"
+            grouped[key].append(p)
+        for site, pages in grouped.items():
+            baidu = any(p.get("has_baidu_analytics") for p in pages)
+            ga4 = any(p.get("has_ga4") for p in pages)
+            no_tracking = [p["url"].replace("https://www.", "")
+                           for p in pages
+                           if not p.get("has_baidu_analytics") and not p.get("has_ga4")]
+            note = ("无任何埋点的页面：%s；生产部署授权未完成，保持 BLOCKED，"
+                    "不宣称已修复或已上线" % "、".join(no_tracking)) if no_tracking else \
+                   "各规范页至少一种埋点存在"
+            if site == "zhibeimao" and not ga4:
+                note += "；本站无 GA4 埋点，GA4 数据天然 UNKNOWN"
+            lines.append("| %s | %s | %s | %s |" % (
+                SITE_LABEL[site], "有" if baidu else "无", "有" if ga4 else "无",
+                note.replace("|", "/")))
+    else:
+        lines.append("| — | — | — | 无可用公开快照，埋点覆盖 UNKNOWN |")
+    lines += ["",
               "## 七、UNKNOWN 项清单",
               ""]
     for site in SITES:
