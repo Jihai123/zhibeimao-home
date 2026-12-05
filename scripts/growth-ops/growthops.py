@@ -91,6 +91,23 @@ def _proxy() -> str:
     return p
 
 
+def _tls_flags() -> list[str]:
+    """Windows Schannel on some hosts cannot reach the CRL/OCSP responder and
+    returns CRYPT_E_NO_REVOCATION_CHECK for every HTTPS call (false http=0).
+    Only Schannel builds need the override; OpenSSL builds (GitHub Actions /
+    Linux) keep normal revocation checking.
+    """
+    try:
+        v = subprocess.run(["curl", "--version"], capture_output=True,
+                           text=True, errors="replace", timeout=10).stdout or ""
+        return ["--ssl-no-revoke"] if "Schannel" in v else []
+    except Exception:
+        return []
+
+
+TLS_FLAGS = _tls_flags()
+
+
 def _parse_curl(raw: str):
     m = re.search(r"__STATUS__(\d+)\s*$", raw)
     status = int(m.group(1)) if m else 0
@@ -149,7 +166,7 @@ def curl(method: str, url: str, *, headers: list[str] | None = None,
     get misreported as a network outage.
     """
     args = ["curl", "-sS", "--max-time", str(timeout), "--retry", "1",
-            "--retry-delay", "1", "--retry-all-errors", "-A", UA,
+            "--retry-delay", "1", "--retry-all-errors", "-A", UA, *TLS_FLAGS,
             "-X", method, "-w", "\n__STATUS__%{http_code}"]
     for h in headers or []:
         args += ["-H", h]

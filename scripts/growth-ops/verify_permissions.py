@@ -24,9 +24,24 @@ def add(item, status, evidence, needed=""):
     RESULTS.append({"item": item, "status": status, "evidence": evidence, "authorization_needed": needed})
 
 
+def _tls_flags():
+    """Schannel-only override: see growthops.py. Kept local so this harness can
+    run standalone. Non-UTF-8 curl output must never kill the reader thread."""
+    try:
+        v = subprocess.run(["curl", "--version"], capture_output=True,
+                           text=True, errors="replace", timeout=10).stdout or ""
+        return ["--ssl-no-revoke"] if "Schannel" in v else []
+    except Exception:
+        return []
+
+
+TLS_FLAGS = _tls_flags()
+
+
 def sh(args, timeout=60):
     try:
-        return subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+        return subprocess.run(args, capture_output=True, text=True,
+                              errors="replace", timeout=timeout)
     except Exception as e:
         return subprocess.CompletedProcess(args, -1, "", type(e).__name__)
 
@@ -46,7 +61,7 @@ def github_token():
 
 
 def gh_api(path, tok):
-    r = sh(["curl", "-sS", "--max-time", "45", "--retry", "2",
+    r = sh(["curl", "-sS", "--max-time", "45", "--retry", "2", *TLS_FLAGS,
             "-H", "Authorization: Bearer " + tok,
             "-H", "Accept: application/vnd.github+json",
             "-H", "User-Agent: growth-ops-permissions",
@@ -72,7 +87,7 @@ def main():
         "GET /user -> HTTP %d, login=%s" % (st, me.get("login", "n/a")))
 
     # 2. Token scopes via response header (never the token)
-    r = sh(["curl", "-sSI", "--max-time", "30", "-H", "Authorization: Bearer " + (tok or ""),
+    r = sh(["curl", "-sSI", "--max-time", "30", *TLS_FLAGS, "-H", "Authorization: Bearer " + (tok or ""),
             "-H", "User-Agent: growth-ops-permissions", "https://api.github.com/user"])
     scopes = [l.split(":", 1)[1].strip() for l in (r.stdout or "").splitlines()
               if l.lower().startswith("x-oauth-scopes:")]
@@ -93,7 +108,7 @@ def main():
         "GET issue #27 -> HTTP %d, comments=%s" % (st, d.get("comments")))
 
     # 5. Vercel / production deploy chain for zhibeimao
-    r = sh(["curl", "-sSL", "--max-time", "60", "-A", "Mozilla/5.0",
+    r = sh(["curl", "-sSL", "--max-time", "60", "-A", "Mozilla/5.0", *TLS_FLAGS,
             "https://www.zhibeimao.com/api/docs"])
     html = r.stdout or ""
     add("指北猫 生产部署链路", "PASS" if "application/ld+json" in html else "FAIL",
@@ -104,7 +119,7 @@ def main():
     #    distinguishes a transient transport failure from a real outage).
     guide, attempts, transient = "", 0, 0
     for attempts in range(1, 4):
-        r = sh(["curl", "-sSL", "--max-time", "90", "-A", "Mozilla/5.0",
+        r = sh(["curl", "-sSL", "--max-time", "90", "-A", "Mozilla/5.0", *TLS_FLAGS,
                 "https://www.chatgpt5x.com/guides/ai-tools-or-api/"])
         guide = r.stdout or ""
         if "AI工具网页使用还是API接入" in guide:

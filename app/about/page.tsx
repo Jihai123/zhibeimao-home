@@ -41,7 +41,7 @@ const qrResources = [
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-8">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-8">
       <StructuredData data={[aboutPageSchema, aboutBreadcrumbSchema]} />
       <Breadcrumbs items={aboutBreadcrumbItems} />
       <section className="surface-panel rounded-3xl p-6 md:p-8">

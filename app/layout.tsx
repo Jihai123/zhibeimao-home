@@ -20,6 +20,12 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body className="bg-slate-950 text-slate-100 antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-cyan-300 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-900 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-cyan-200"
+        >
+          跳转到主要内容
+        </a>
         <AttributionCapture />
         <SiteHeader />
         {children}

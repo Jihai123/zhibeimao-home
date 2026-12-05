@@ -23,6 +23,23 @@ URLS = [
 UA = "Mozilla/5.0 (compatible; GrowthAudit/1.0; +https://www.zhibeimao.com)"
 
 
+def tls_flags():
+    """Windows Schannel cannot reach the CRL/OCSP responder on some hosts and
+    then reports CRYPT_E_NO_REVOCATION_CHECK for every HTTPS request. Only
+    disable revocation checking when the active TLS backend is Schannel; the
+    flag is a no-op/unavailable on the OpenSSL curl used by GitHub Actions.
+    """
+    try:
+        v = subprocess.run(["curl", "--version"], capture_output=True,
+                           text=True, errors="replace", timeout=10).stdout or ""
+        return ["--ssl-no-revoke"] if "Schannel" in v else []
+    except Exception:
+        return []
+
+
+TLS_FLAGS = tls_flags()
+
+
 def fetch(url, timeout=150):
     """Return (body, headers, fetch_meta). A timed-out curl yields a TRUNCATED
     body; never treat that as a valid baseline observation."""
@@ -35,26 +52,29 @@ def fetch(url, timeout=150):
         ["curl", "-sSL", "--retry", "3", "--retry-all-errors", "--retry-delay", "1",
          "--retry-max-time", str(timeout + 20),
          "--max-time", str(timeout), "-A", UA, "-o", tmp,
-         "-w", "%{http_code}|%{size_download}|%{time_total}", url],
-        capture_output=True, text=True,
+         "-w", "%{http_code}|%{size_download}|%{time_total}", *TLS_FLAGS, url],
+        capture_output=True, text=True, errors="replace",
     )
     with open(tmp, encoding="utf-8", errors="replace") as f:
         body = f.read()
     os.remove(tmp)
-    parts = r.stdout.strip().split("|") if r.returncode == 0 else []
+    parts = (r.stdout or "").strip().split("|") if r.returncode == 0 else []
     meta = {
         "fetch_complete": r.returncode == 0,
         "curl_returncode": r.returncode,
         "http_code": parts[0] if len(parts) == 3 else None,
         "download_bytes": int(parts[1]) if len(parts) == 3 else None,
         "fetch_seconds": float(parts[2]) if len(parts) == 3 else None,
-        "curl_stderr": r.stderr.strip()[:200],
+        # A non-UTF-8 (GBK) curl error message can kill Python's reader thread;
+        # errors="replace" above plus this guard keep the audit from crashing.
+        "curl_stderr": ((r.stderr or "").strip())[:200],
     }
-    head = subprocess.run(
+    head_raw = subprocess.run(
         ["curl", "-sSI", "-L", "--retry", "3", "--retry-all-errors", "--retry-delay", "1",
-         "--retry-max-time", "80", "--max-time", "60", "-A", UA, url],
+         "--retry-max-time", "80", "--max-time", "60", "-A", UA, *TLS_FLAGS, url],
         capture_output=True,
-    ).stdout.decode("utf-8", "replace")
+    ).stdout or b""
+    head = head_raw.decode("utf-8", "replace") if isinstance(head_raw, bytes) else head_raw
     return body, head, meta
 
 
