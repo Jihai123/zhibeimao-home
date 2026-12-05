@@ -64,7 +64,7 @@ export const revalidate = 900;
 
 export default async function HomePage() {
   const {picks,modelFeed,topics}=await getHomeContent();
-  return <main className="zbm-home">
+  return <main id="main-content" tabIndex={-1} className="zbm-home">
     <div className="zbm-progress" aria-hidden="true"/>
     <section className="zbm-hero" aria-label="指北猫 AI 服务平台">
       <div className="zbm-wrap">

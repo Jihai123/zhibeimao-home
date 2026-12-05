@@ -57,7 +57,7 @@ export default async function ApiProductPage() {
   const catalog = await getPublicModelCatalog();
 
   return (
-    <main className="mx-auto w-full min-w-0 max-w-7xl px-4 pb-16 pt-5 sm:px-6 md:px-8 md:pt-9">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-7xl px-4 pb-16 pt-5 sm:px-6 md:px-8 md:pt-9">
       <StructuredData data={[apiPageSchema, apiBreadcrumbSchema]} />
       <Breadcrumbs items={apiBreadcrumbItems} />
       <section className="relative isolate overflow-hidden rounded-[26px] border border-white/10 bg-[#10172b] px-5 py-9 shadow-[0_20px_80px_rgba(0,0,0,0.18)] sm:px-8 md:rounded-[32px] md:px-10 md:py-14 lg:px-12">

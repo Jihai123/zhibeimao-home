@@ -116,7 +116,7 @@ const additionalEndpoints = [
 
 export default function ApiDocsPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-8 md:py-12">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8 md:px-8 md:py-12">
       <StructuredData data={[docsPageSchema, docsBreadcrumbSchema, apiFaqSchema]} />
       <Breadcrumbs items={docsBreadcrumbItems} />
       <Link href="/api" className="inline-flex items-center gap-2 text-sm text-cyan-200 hover:text-white">

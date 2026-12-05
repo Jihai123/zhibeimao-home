@@ -30,6 +30,8 @@ jobs:
         run: node scripts/verify-structured-data.cjs
       - name: Verify visible breadcrumbs match BreadcrumbList schema
         run: node scripts/verify-breadcrumbs.cjs
+      - name: Verify keyboard skip-to-content link and main landmark
+        run: node scripts/verify-skip-link.cjs
       - name: Verify developer copy UX and troubleshooting content
         run: node scripts/verify-copy-ux.cjs
       - name: Build and type-check
