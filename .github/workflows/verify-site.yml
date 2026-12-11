@@ -34,6 +34,8 @@ jobs:
         run: node scripts/verify-skip-link.cjs
       - name: Verify visible current-location state in main navigation
         run: node scripts/verify-nav-current.cjs
+      - name: Verify 404 recovery page keeps canonical entrances intact
+        run: node scripts/verify-not-found.cjs
       - name: Verify developer copy UX and troubleshooting content
         run: node scripts/verify-copy-ux.cjs
       - name: Build and type-check
