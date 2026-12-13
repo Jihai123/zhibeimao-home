@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { HomeThemeToggle } from '@/components/HomeMotion';
@@ -51,6 +52,16 @@ function NavLink({ label, href, mobile = false, active = false }: {
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const mobileMenuRef = useRef<HTMLDetailsElement>(null);
+
+  // The header lives in the root layout, so client-side navigation does not
+  // remount it: a natively-open <details> would leave the dropdown covering the
+  // page after a link is followed. Close it on any link activation and on Esc,
+  // without turning the native disclosure into controlled state.
+  const closeMobileMenu = () => {
+    if (mobileMenuRef.current) mobileMenuRef.current.open = false;
+  };
+
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#090e1c]/95 backdrop-blur-xl">
       <div className="relative mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 md:px-8">
@@ -63,12 +74,23 @@ export function SiteHeader() {
         </nav>
 
         <HomeThemeToggle />
-        <details className="group relative ml-auto md:hidden">
+        <details
+          ref={mobileMenuRef}
+          className="group relative ml-auto md:hidden"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && event.currentTarget.open) {
+              closeMobileMenu();
+              event.currentTarget.querySelector('summary')?.focus();
+            }
+          }}
+        >
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-sm font-medium text-slate-100 marker:hidden [&::-webkit-details-marker]:hidden">
             <Menu className="h-4 w-4" aria-hidden="true" />
             菜单
           </summary>
-          <nav aria-label="移动端导航" className="absolute right-0 top-full z-50 mt-3 w-[min(82vw,310px)] rounded-2xl border border-white/15 bg-[#0f172a] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+          <nav aria-label="移动端导航" className="absolute right-0 top-full z-50 mt-3 w-[min(82vw,310px)] rounded-2xl border border-white/15 bg-[#0f172a] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.45)]" onClick={(event) => {
+            if ((event.target as HTMLElement).closest('a')) closeMobileMenu();
+          }}>
             {navItems.map((item) => <NavLink key={item.href} {...item} mobile active={isCurrent(item.href, pathname)} />)}
           </nav>
         </details>
