@@ -40,6 +40,8 @@ jobs:
         run: node scripts/verify-copy-ux.cjs
       - name: Verify runtime-error recovery page keeps canonical entrances intact
         run: node scripts/verify-error-boundary.cjs
+      - name: Verify mobile navigation closes after navigation or Esc
+        run: node scripts/verify-mobile-menu-dismiss.cjs
       - name: Build and type-check
         run: npm run build
       - name: Install browser QA runner
