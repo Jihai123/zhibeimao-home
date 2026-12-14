@@ -391,7 +391,7 @@ export function ModelCatalog({ models, available, syncedAt }: Props) {
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] leading-5 text-slate-500">
             <p>同一模型可能有不同接入 ID，展开后可查看各线路 ID 和完整计费规则。</p>
-            {syncedAt && <p>价格数据更新于 {new Date(syncedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}</p>}
+            {syncedAt && <p>价格数据更新于 <time dateTime={syncedAt}>{new Date(syncedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}</time></p>}
           </div>
         </>
       ) : (
