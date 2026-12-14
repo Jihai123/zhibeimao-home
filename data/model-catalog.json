@@ -2,12 +2,13 @@
   "version": 2,
   "source": "website-file-export",
   "upstreamSource": "database",
-  "syncedAt": "2026-11-20T12:25:31.637Z",
-  "refreshedAt": "2026-11-20T12:25:28.496Z",
+  "syncedAt": "2026-12-14T03:43:31.022Z",
+  "refreshedAt": "2026-12-14T03:43:00.144Z",
   "vendors": [
     "Anthropic",
     "DeepSeek",
     "Google",
+    "MiniMax",
     "Moonshot",
     "OpenAI",
     "Qwen",
@@ -16,11 +17,11 @@
   ],
   "groupRatio": {
     "default": 1,
-    "vip": 1.5
+    "vip": 2
   },
   "usableGroups": {
     "default": "默认分组",
-    "vip": "vip分组，高性能1.5倍率"
+    "vip": "vip分组，高性能2倍率"
   },
   "models": [
     {
@@ -41,6 +42,8 @@
       "createCacheRatio": 1.25,
       "cachePrice": 1,
       "createCachePrice": 12.5,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 10 + c * 50 + cr * 1 + cc * 12.5 + cc1h * 20)",
       "enabledGroups": [
         "default",
         "vip"
@@ -54,6 +57,33 @@
           "path": "/v1/messages",
           "method": "POST"
         },
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "basic/claude-fable-5-2",
+      "displayName": "basic/claude-fable-5-2",
+      "vendor": "Anthropic",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 8 + c * 40 + cr * 0.2 + cc * 10 + cc1h * 16)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
         "openai": {
           "path": "/v1/chat/completions",
           "method": "POST"
@@ -78,6 +108,8 @@
       "createCacheRatio": 1.25,
       "cachePrice": 0.5,
       "createCachePrice": 6.25,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 5 + c * 25 + cr * 0.5 + cc * 6.25 + cc1h * 10)",
       "enabledGroups": [
         "default",
         "vip"
@@ -109,22 +141,22 @@
       "quotaType": 0,
       "completionRatio": 1,
       "billingMode": "tiered_expr",
-      "billingExpr": "tier(\"base\", p * 2 + c * 10 + cr * 0.2 + cc * 2.5 + cc1h * 4)",
+      "billingExpr": "tier(\"base\", p * 4 + c * 20 + cr * 0.2 + cc * 5 + cc1h * 8)",
       "enabledGroups": [
         "default",
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -147,6 +179,8 @@
       "createCacheRatio": 1.25,
       "cachePrice": 0.2,
       "createCachePrice": 2.5,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 2 + c * 10 + cr * 0.2 + cc * 2.5 + cc1h * 4)",
       "enabledGroups": [
         "default",
         "vip"
@@ -184,16 +218,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -214,6 +248,8 @@
       "outputPrice": 3.75,
       "cacheRatio": 0.1,
       "cachePrice": 0.07500000000000001,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 0.75 + c * 3.75 + cr * 0.075)",
       "enabledGroups": [
         "default",
         "vip"
@@ -249,6 +285,8 @@
       "outputPrice": 10,
       "cacheRatio": 0.05,
       "cachePrice": 0.1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 4 + c * 20 + cr * 0.2)",
       "enabledGroups": [
         "default",
         "vip"
@@ -281,6 +319,70 @@
       "completionRatio": 1,
       "billingMode": "tiered_expr",
       "billingExpr": "tier(\"base\", p * 4 + c * 20 + cr * 0.2)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "gemini",
+        "openai"
+      ],
+      "endpoints": {
+        "gemini": {
+          "path": "/v1beta/models/{model}:generateContent",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "basic/gemini-4-hydrogen",
+      "displayName": "basic/gemini-4-hydrogen",
+      "vendor": "Google",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 1.5 + c * 7.5 + cr * 0.075)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "gemini",
+        "openai"
+      ],
+      "endpoints": {
+        "gemini": {
+          "path": "/v1beta/models/{model}:generateContent",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "basic/gemini-4-neon",
+      "displayName": "basic/gemini-4-neon",
+      "vendor": "Google",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 3 + c * 15 + cr * 0.15)",
       "enabledGroups": [
         "default",
         "vip"
@@ -421,6 +523,60 @@
       "completionRatio": 1,
       "billingMode": "tiered_expr",
       "billingExpr": "len <= 272000 ? tier(\"standard\", p * 2 + c * 10 + cr * 0.1 + cc * 2.5 + cc1h * 5 + cc12h * 5) : tier(\"long_context\", p * 4 + c * 15 + cr * 0.2 + cc * 5 + cc1h * 10 + cc12h * 10)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "basic/gpt-6.3-astra",
+      "displayName": "basic/gpt-6.3-astra",
+      "vendor": "OpenAI",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "len <= 272000 ? tier(\"standard\", p * 8 + c * 40 + cr * 0.4 + cc * 10 + cc1h * 20 + cc12h * 20) : tier(\"long_context\", p * 16 + c * 60 + cr * 0.8 + cc * 20 + cc1h * 40 + cc12h * 40)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "basic/grok-4.7",
+      "displayName": "basic/grok-4.7",
+      "vendor": "xAI",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "len < 200000 ? tier(\"L1\", p * 2 + c * 6 + cr * 0.5) : tier(\"L2\", p * 4 + c * 12 + cr * 1)",
       "enabledGroups": [
         "default",
         "vip"
@@ -601,16 +757,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -825,16 +981,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -894,14 +1050,44 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        },
         "anthropic": {
           "path": "/v1/messages",
           "method": "POST"
-        },
+        }
+      }
+    },
+    {
+      "name": "codex-auto-review",
+      "displayName": "codex-auto-review",
+      "vendor": "OpenAI",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "modelRatio": 2.5,
+      "completionRatio": 8,
+      "inputPrice": 5,
+      "outputPrice": 40,
+      "cacheRatio": 0.1,
+      "cachePrice": 0.5,
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
         "openai": {
           "path": "/v1/chat/completions",
           "method": "POST"
@@ -979,7 +1165,7 @@
       "cacheRatio": 0.2,
       "cachePrice": 0.2,
       "billingMode": "tiered_expr",
-      "billingExpr": "(tier(\"base\", p * 0.75 + c * 2.25 + cr * 0.025)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 ? 2 : 1) * (hour(\"Asia/Shanghai\") >= 14 && hour(\"Asia/Shanghai\") < 18 ? 2 : 1)",
+      "billingExpr": "(tier(\"base\", p * 0.5 + c * 2 + cr * 0.01)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 ? 2 : 1) * (hour(\"Asia/Shanghai\") >= 14 && hour(\"Asia/Shanghai\") < 18 ? 2 : 1)",
       "enabledGroups": [
         "default",
         "vip"
@@ -1011,7 +1197,7 @@
       "cacheRatio": 0.2,
       "cachePrice": 0.2,
       "billingMode": "tiered_expr",
-      "billingExpr": "(tier(\"base\", p * 0.75 + c * 2.25 + cr * 0.025)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 ? 2 : 1) * (hour(\"Asia/Shanghai\") >= 14 && hour(\"Asia/Shanghai\") < 18 ? 2 : 1)",
+      "billingExpr": "(tier(\"base\", p * 0.5 + c * 2 + cr * 0.01)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 ? 2 : 1) * (hour(\"Asia/Shanghai\") >= 14 && hour(\"Asia/Shanghai\") < 18 ? 2 : 1)",
       "enabledGroups": [
         "default",
         "vip"
@@ -1036,14 +1222,9 @@
       "icon": "",
       "tags": [],
       "quotaType": 0,
-      "modelRatio": 1.5,
-      "completionRatio": 2,
-      "inputPrice": 3,
-      "outputPrice": 6,
-      "cacheRatio": 0.1,
-      "cachePrice": 0.30000000000000004,
+      "completionRatio": 1,
       "billingMode": "tiered_expr",
-      "billingExpr": "(tier(\"base\", p * 2.25 + c * 6.75 + cr * 0.075)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 ? 2 : 1) * (hour(\"Asia/Shanghai\") >= 14 && hour(\"Asia/Shanghai\") < 18 ? 2 : 1)",
+      "billingExpr": "(tier(\"base\", p * 2.25 + c * 6.75 + cr * 0.075)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 && hour(\"Asia/Shanghai\") >= 2 && hour(\"Asia/Shanghai\") < 18 ? 2 : 1)",
       "enabledGroups": [
         "default",
         "vip"
@@ -1059,8 +1240,8 @@
       }
     },
     {
-      "name": "deepseek-v4-pro-0813",
-      "displayName": "deepseek-v4-pro-0813",
+      "name": "deepseek-v4.1-flash",
+      "displayName": "deepseek-v4.1-flash",
       "vendor": "DeepSeek",
       "vendorIcon": "",
       "vendorDescription": "",
@@ -1070,7 +1251,7 @@
       "quotaType": 0,
       "completionRatio": 1,
       "billingMode": "tiered_expr",
-      "billingExpr": "(tier(\"base\", p * 2.25 + c * 6.75 + cr * 0.075)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 ? 2 : 1) * (hour(\"Asia/Shanghai\") >= 14 && hour(\"Asia/Shanghai\") < 18 ? 2 : 1)",
+      "billingExpr": "(tier(\"base\", p * 0.5 + c * 2 + cr * 0.01)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 ? 2 : 1)",
       "enabledGroups": [
         "default",
         "vip"
@@ -1097,7 +1278,7 @@
       "quotaType": 0,
       "completionRatio": 1,
       "billingMode": "tiered_expr",
-      "billingExpr": "(tier(\"base\", p * 0.5 + c * 2 + cr * 0.01)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 ? 2 : 1)",
+      "billingExpr": "(tier(\"base\", p * 0.5 + c * 2 + cr * 0.01)) * (hour(\"Asia/Shanghai\") >= 9 && hour(\"Asia/Shanghai\") < 12 ? 2 : 1) * (hour(\"Asia/Shanghai\") >= 14 && hour(\"Asia/Shanghai\") < 18 ? 2 : 1)",
       "enabledGroups": [
         "default",
         "vip"
@@ -1198,43 +1379,6 @@
       "completionRatio": 1,
       "modelPrice": 0.25,
       "requestPrice": 0.25,
-      "enabledGroups": [
-        "default",
-        "vip"
-      ],
-      "supportedEndpointTypes": [
-        "gemini",
-        "openai"
-      ],
-      "endpoints": {
-        "gemini": {
-          "path": "/v1beta/models/{model}:generateContent",
-          "method": "POST"
-        },
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        }
-      }
-    },
-    {
-      "id": 502,
-      "name": "gemini-3.1-flash-image",
-      "displayName": "gemini-3.1-flash-image",
-      "vendor": "Google",
-      "vendorId": 0,
-      "vendorIcon": "",
-      "vendorDescription": "",
-      "description": "",
-      "icon": "",
-      "tags": [
-        "image"
-      ],
-      "quotaType": 0,
-      "modelRatio": 1,
-      "completionRatio": 120,
-      "inputPrice": 2,
-      "outputPrice": 240,
       "enabledGroups": [
         "default",
         "vip"
@@ -1463,41 +1607,6 @@
       }
     },
     {
-      "name": "gemini-4-argon",
-      "displayName": "gemini-4-argon",
-      "vendor": "Google",
-      "vendorIcon": "",
-      "vendorDescription": "",
-      "description": "",
-      "icon": "",
-      "tags": [],
-      "quotaType": 0,
-      "modelRatio": 4,
-      "completionRatio": 5,
-      "inputPrice": 8,
-      "outputPrice": 40,
-      "cacheRatio": 0.05,
-      "cachePrice": 0.4,
-      "enabledGroups": [
-        "default",
-        "vip"
-      ],
-      "supportedEndpointTypes": [
-        "gemini",
-        "openai"
-      ],
-      "endpoints": {
-        "gemini": {
-          "path": "/v1beta/models/{model}:generateContent",
-          "method": "POST"
-        },
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        }
-      }
-    },
-    {
       "name": "gemini-4-carbon",
       "displayName": "gemini-4-carbon",
       "vendor": "Google",
@@ -1509,7 +1618,7 @@
       "quotaType": 0,
       "completionRatio": 1,
       "billingMode": "tiered_expr",
-      "billingExpr": "tier(\"base\", p * 16 + c * 80 + cr * 0.4)",
+      "billingExpr": "tier(\"base\", p * 16 + c * 80 + cr * 0.8)",
       "enabledGroups": [
         "default",
         "vip"
@@ -1565,18 +1674,18 @@
       }
     },
     {
-      "name": "gemini-nano-banana-2.1-bs",
-      "displayName": "gemini-nano-banana-2.1-bs",
+      "name": "gemini-4-neon",
+      "displayName": "gemini-4-neon",
       "vendor": "Google",
       "vendorIcon": "",
       "vendorDescription": "",
       "description": "",
       "icon": "",
       "tags": [],
-      "quotaType": 1,
+      "quotaType": 0,
       "completionRatio": 1,
-      "modelPrice": 0.06,
-      "requestPrice": 0.06,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 12 + c * 60 + cr * 0.6)",
       "enabledGroups": [
         "default",
         "vip"
@@ -1590,6 +1699,67 @@
           "path": "/v1beta/models/{model}:generateContent",
           "method": "POST"
         },
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "gemini-nano-banana-2.1-bs",
+      "displayName": "gemini-nano-banana-2.1-bs",
+      "vendor": "Google",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 1,
+      "completionRatio": 1,
+      "modelPrice": 0.06,
+      "requestPrice": 0.06,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"request\", fixed(0.08))",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai",
+        "gemini"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "gemini": {
+          "path": "/v1beta/models/{model}:generateContent",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "gemini-nano-banana-3-c",
+      "displayName": "gemini-nano-banana-3-c",
+      "vendor": "Google",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", fixed(0.1))",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
         "openai": {
           "path": "/v1/chat/completions",
           "method": "POST"
@@ -1612,6 +1782,33 @@
       "outputPrice": 14,
       "cacheRatio": 0.25,
       "cachePrice": 1,
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "glm-5.4",
+      "displayName": "glm-5.4",
+      "vendor": "Zhipu AI",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 4 + c * 14 + cr * 1)",
       "enabledGroups": [
         "default",
         "vip"
@@ -2344,6 +2541,33 @@
       }
     },
     {
+      "name": "gpt-6.3-astra",
+      "displayName": "gpt-6.3-astra",
+      "vendor": "OpenAI",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "len <= 272000 ? tier(\"standard\", p * 32 + c * 160 + cr * 1.6 + cc * 40 + cc1h * 80 + cc12h * 80) : tier(\"long_context\", p * 64 + c * 240 + cr * 3.2 + cc * 80 + cc1h * 160 + cc12h * 160)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
       "id": 487,
       "name": "gpt-image-2-4k-c",
       "displayName": "gpt-image-2-4k-c",
@@ -2862,6 +3086,60 @@
       }
     },
     {
+      "name": "minimax-m3",
+      "displayName": "minimax-m3",
+      "vendor": "MiniMax",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "len <= 512000 ? tier(\"512\", p * 1.05 + c * 4.2 + cr * 0.21) : tier(\"L2\", p * 2.1 + c * 8.4 + cr * 0.42)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "minimax-m4",
+      "displayName": "minimax-m4",
+      "vendor": "MiniMax",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 2.5 + c * 10 + cr * 0.15)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
       "name": "openclaw/gpt-5.5",
       "displayName": "openclaw/gpt-5.5",
       "vendor": "OpenAI",
@@ -3004,6 +3282,33 @@
       }
     },
     {
+      "name": "qwen4-max",
+      "displayName": "qwen4-max",
+      "vendor": "Qwen",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 5 + c * 16 + cr * 0.25)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
       "name": "standard/claude-fable-5",
       "displayName": "standard/claude-fable-5",
       "vendor": "Anthropic",
@@ -3021,6 +3326,8 @@
       "createCacheRatio": 1.25,
       "cachePrice": 2,
       "createCachePrice": 25,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 20 + c * 100 + cr * 2 + cc * 25 + cc1h * 40)",
       "enabledGroups": [
         "default",
         "vip"
@@ -3058,21 +3365,23 @@
       "createCacheRatio": 1.25,
       "cachePrice": 0.5,
       "createCachePrice": 25,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 20 + c * 100 + cr * 0.5 + cc * 25 + cc1h * 40)",
       "enabledGroups": [
         "default",
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -3095,16 +3404,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -3199,6 +3508,8 @@
       "createCacheRatio": 1.25,
       "cachePrice": 0.4,
       "createCachePrice": 5,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 4 + c * 20 + cr * 0.4 + cc * 5 + cc1h * 8)",
       "enabledGroups": [
         "default",
         "vip"
@@ -3301,6 +3612,8 @@
       "outputPrice": 20,
       "cacheRatio": 0.05,
       "cachePrice": 0.2,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 8 + c * 40 + cr * 0.4)",
       "enabledGroups": [
         "default",
         "vip"
@@ -3380,6 +3693,38 @@
         },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "standard/gemini-4-neon",
+      "displayName": "standard/gemini-4-neon",
+      "vendor": "Google",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 6 + c * 30 + cr * 0.3)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai",
+        "gemini"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "gemini": {
+          "path": "/v1beta/models/{model}:generateContent",
           "method": "POST"
         }
       }
@@ -3589,6 +3934,33 @@
       "completionRatio": 1,
       "billingMode": "tiered_expr",
       "billingExpr": "len <= 272000 ? tier(\"standard\", p * 4 + c * 20 + cr * 0.2 + cc * 5 + cc1h * 10 + cc12h * 10) : tier(\"long_context\", p * 8 + c * 30 + cr * 0.4 + cc * 10 + cc1h * 20 + cc12h * 20)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "standard/gpt-6.3-astra",
+      "displayName": "standard/gpt-6.3-astra",
+      "vendor": "OpenAI",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "len <= 272000 ? tier(\"standard\", p * 16 + c * 80 + cr * 0.8 + cc * 20 + cc1h * 40 + cc12h * 40) : tier(\"long_context\", p * 32 + c * 120 + cr * 1.6 + cc * 40 + cc1h * 80 + cc12h * 80)",
       "enabledGroups": [
         "default",
         "vip"

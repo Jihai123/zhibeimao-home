@@ -2,6 +2,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { parseModelPricing } = require('../lib/model-catalog-pricing.ts');
+const snapshot = require('../data/model-catalog.json');
 
 const base = process.env.QA_BASE_URL || 'http://127.0.0.1:3000';
 const output = path.join(process.cwd(), 'qa-artifacts');
@@ -194,51 +196,73 @@ async function run() {
       assert(await firstGroup.getByText(/⚡表示模型调用时消耗的额度单位/).count() > 0, 'expanded pricing unit explanation missing');
       assert.equal((await firstGroup.innerText()).includes('标准上下文上下文'), false, 'tier label and context condition must not be duplicated');
 
-      await catalog.getByRole('searchbox', { name: '搜索模型' }).fill('claude-sonnet-5');
-      const sonnetRow = modelRows.filter({ has: page.locator('code').getByText('standard/claude-sonnet-5', { exact: true }) });
-      assert.equal(await sonnetRow.count(), 1, 'standard route should be the balanced displayed option when available');
-      await sonnetRow.locator('summary').first().click();
-      assert(await sonnetRow.getByText(/偶尔可能出现响应波动/).isVisible(), 'Basic note should be visible only in expanded comparison');
-      for (const modelId of ['basic/claude-sonnet-5', 'standard/claude-sonnet-5', 'claude-sonnet-5']) {
-        assert(await sonnetRow.locator('code').getByText(modelId, { exact: true }).count() >= 1, 'every route ID must remain selectable: ' + modelId);
+      const search = catalog.getByRole('searchbox', { name: '搜索模型' });
+      const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 4 });
+      const canonicalId = (name) => name.replace(/^(basic|standard|codex|openclaw)\//i, '');
+      const models = snapshot.models.map((model) => ({ ...model, pricing: parseModelPricing(model) }));
+      const countGroups = (rows) => new Set(rows.map((model) => canonicalId(model.name))).size;
+
+      async function searchFor(id) {
+        await search.fill(id);
+        const row = modelRows.filter({ has: page.locator('code').getByText(id, { exact: true }) });
+        await row.waitFor({ state: 'visible' });
+        assert.equal(await row.count(), 1, 'search should find exactly one model group for ' + id);
+        return row;
       }
-      assert(await sonnetRow.getByText(/⚡2/).count() >= 1, 'Basic input price should be shown');
-      assert(await sonnetRow.getByText(/⚡4/).count() >= 1, 'Standard input price should be shown');
-      assert(await sonnetRow.getByText(/⚡8/).count() >= 1, 'Unprefixed input price should be shown');
 
-      await catalog.getByRole('searchbox', { name: '搜索模型' }).fill('qwen3-vl-plus');
-      const qwenRow = catalog.locator('.divide-y > article').filter({ hasText: 'qwen3-vl-plus' });
-      assert.equal(await qwenRow.count(), 1, 'search should find Qwen VL Plus');
-      const qwenText = await qwenRow.innerText();
-      assert(qwenText.includes('上下文 < 200,000 Token'), 'tiered model should explain the short-context price band');
-      assert(qwenText.includes('上下文 ≥ 200,000 Token'), 'tiered model should explain the long-context price band');
-      assert(qwenText.includes('⚡1.5') && qwenText.includes('⚡15'), 'tiered model should show input and output prices directly');
-      assert.equal(qwenText.includes('分档计费'), false, 'unclear tiered billing badge must not be shown');
+      const standard = models.find(({ name }) =>
+        name.startsWith('standard/') && models.some((model) => model.name === 'basic/' + canonicalId(name))
+      );
+      if (standard) {
+        const group = await searchFor(standard.name);
+        assert.equal(await group.locator('code').first().innerText(), standard.name, 'prefer the standard route in the summary');
+        await group.locator('summary').click();
+        assert(await group.getByText(/偶尔可能出现响应波动/).isVisible(), 'show the Basic note in the expanded comparison');
+        for (const { name } of models.filter((model) => canonicalId(model.name) === canonicalId(standard.name))) {
+          assert(await group.locator('code').getByText(name, { exact: true }).last().isVisible(), 'show route ID ' + name);
+        }
+      }
 
-      await catalog.getByRole('searchbox', { name: '搜索模型' }).fill('kimi-k3.1-pro-highspeed');
-      const kimiRow = catalog.locator('.divide-y > article').filter({ hasText: 'kimi-k3.1-pro-highspeed' });
-      assert.equal(await kimiRow.count(), 1, 'search should find Kimi high-speed model');
-      const kimiText = await kimiRow.innerText();
-      assert(kimiText.includes('⚡13') && kimiText.includes('⚡68'), 'single-tier billing expression should show input and output prices directly');
+      const unprefixed = models.filter(({ name }) => !name.includes('/') &&
+        !models.some((model) => model.name === 'standard/' + name || model.name === 'basic/' + name));
+      const priceSamples = [
+        unprefixed.find(({ pricing }) => pricing.kind === 'token' && pricing.input !== undefined && pricing.output !== undefined),
+        unprefixed.find(({ pricing }) => pricing.kind === 'tiered' && pricing.tiers.length > 1),
+        unprefixed.find(({ pricing }) => pricing.kind === 'tiered' && pricing.tiers.some(({ terms }) => terms.seconds !== undefined)),
+        unprefixed.find(({ billingExpr, pricing }) => billingExpr && pricing.kind === 'request')
+          ?? unprefixed.find(({ pricing }) => pricing.kind === 'request' && pricing.perRequest !== undefined)
+      ].filter(Boolean);
 
-      await catalog.getByRole('searchbox', { name: '搜索模型' }).fill('glm-5.3');
-      const glmRow = catalog.locator('.divide-y > article').filter({ hasText: 'glm-5.3' });
-      assert.equal(await glmRow.count(), 1, 'search should find GLM 5.3');
-      const glmText = await glmRow.innerText();
-      assert(glmText.includes('⚡4') && glmText.includes('⚡14'), 'flat token pricing should remain directly visible');
+      for (const { name, pricing } of priceSamples) {
+        const row = await searchFor(name);
+        const summary = await row.locator(':scope > div').first().innerText();
+        if (pricing.kind === 'request') {
+          assert(summary.includes('⚡' + format.format(pricing.perRequest) + ' / 次'), name + ' should show the per-request price');
+          continue;
+        }
+        const tiers = pricing.kind === 'tiered' ? pricing.tiers : [{ terms: pricing }];
+        for (const { condition, terms } of tiers) {
+          if (condition) assert(summary.includes(condition), name + ' should show the price band');
+          if (terms.seconds !== undefined) {
+            assert(summary.includes('⚡' + format.format(terms.seconds) + ' / 秒'), name + ' should show the per-second price');
+          } else {
+            if (terms.input !== undefined) assert(summary.includes('输入 ⚡' + format.format(terms.input)), name + ' should show the input price');
+            if (terms.output !== undefined) assert(summary.includes('输出 ⚡' + format.format(terms.output)), name + ' should show the output price');
+          }
+        }
+        assert(!summary.includes('分档计费'), name + ' should show concrete prices');
+      }
 
-      await catalog.getByRole('searchbox', { name: '搜索模型' }).fill('grok-imagine-video-1.5');
-      const videoRow = catalog.locator('.divide-y > article').filter({ hasText: 'grok-imagine-video-1.5' });
-      assert.equal(await videoRow.count(), 1, 'search should find video model');
-      assert((await videoRow.innerText()).includes('⚡0.08 / 秒'), 'video billing should show per-second price');
-
-      await catalog.getByRole('searchbox', { name: '搜索模型' }).fill('');
+      if (snapshot.syncedAt) {
+        assert.equal(await catalog.locator('time').getAttribute('datetime'), snapshot.syncedAt);
+      }
+      await search.fill('');
       await catalog.getByRole('button', { name: 'Claude', exact: true }).click();
       assert.equal(await catalog.getByRole('button', { name: 'Claude', exact: true }).getAttribute('aria-pressed'), 'true');
-      assert.equal(await modelRows.count(), 10, 'filter should also limit first view to ten models');
+      assert.equal(await modelRows.count(), Math.min(10, countGroups(models.filter(({ name }) => /claude/i.test(canonicalId(name))))));
       await catalog.getByRole('button', { name: '全部', exact: true }).click();
       await catalog.getByRole('button', { name: '显示更多模型' }).click();
-      assert.equal(await modelRows.count(), 20, 'show more should add ten models');
+      assert.equal(await modelRows.count(), Math.min(20, countGroups(models)), 'show up to twenty models after expanding');
 
       assert(await page.getByRole('heading', { name: /一个 Key/ }).isVisible());
       assert.equal(await page.locator('#direct-use').count(), 0, 'API product page must not repeat the online-tools section');

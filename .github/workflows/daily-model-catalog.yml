@@ -1,18 +1,18 @@
 name: Daily model catalog file sync
 
 on:
-  # Trigger one production acceptance check when this workflow is first enabled or updated.
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/daily-model-catalog.yml'
   schedule:
     # 02:15 Asia/Shanghai every day
     - cron: '15 18 * * *'
   workflow_dispatch:
+    inputs:
+      refresh_snapshot:
+        description: Publish a newer upstream snapshot timestamp even when model data is unchanged
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: daily-model-catalog-sync
@@ -20,56 +20,100 @@ concurrency:
 
 jobs:
   import-model-file:
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
     steps:
-      - name: Check out catalog branch
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          ref: main
-          persist-credentials: true
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
       - name: Download and validate model file
         env:
           MODEL_CATALOG_DOWNLOAD_URL: https://www.juhenext.com/api/catalog
           MODEL_CATALOG_ALLOWED_HOSTS: ${{ vars.MODEL_CATALOG_ALLOWED_HOSTS }}
+          MODEL_CATALOG_REFRESH_SNAPSHOT: ${{ inputs.refresh_snapshot }}
         run: node scripts/sync-model-catalog.cjs
+      - name: Detect snapshot changes
+        id: diff
+        run: |
+          if git diff --quiet -- data/model-catalog.json; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          name: model-catalog-snapshot
+          path: data/model-catalog.json
+          if-no-files-found: error
 
-      - name: Run model catalog integrity tests
-        run: node scripts/test-model-catalog.cjs
+  verify-candidate:
+    needs: import-model-file
+    if: needs.import-model-file.outputs.changed == 'true'
+    uses: ./.github/workflows/verify-site.yml
+    with:
+      catalog-artifact: model-catalog-snapshot
 
-      - name: Commit valid catalog only
+  publish-candidate:
+    needs: verify-candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: model-catalog-snapshot
+          path: data
+      - name: Push validated catalog for Vercel Git deployment
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- data/model-catalog.json
-          if git diff --cached --quiet; then
-            echo "Model catalog unchanged."
-          else
-            git commit -m "data: refresh daily model catalog from website file"
-            git push origin HEAD:main
-          fi
+          git commit -m "data: refresh daily model catalog from website file"
+          # A concurrent main update rejects this push, keeping untested changes out.
+          git push origin HEAD:main
 
-      - name: Verify production pages and catalog rendering
+  production-smoke:
+    needs: [import-model-file, publish-candidate]
+    if: >
+      !cancelled() && needs.import-model-file.result == 'success' &&
+      (needs.import-model-file.outputs.changed == 'false' || needs.publish-candidate.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: needs.import-model-file.outputs.changed == 'true'
+        with:
+          name: model-catalog-snapshot
+          path: data
+      - name: Wait for production to serve the expected snapshot
         env:
           SITE_URL: https://www.zhibeimao.com
         run: |
           node <<'NODE'
-          const base = process.env.SITE_URL;
+          const snapshot = require('./data/model-catalog.json');
           const cases = [
-            { path: '/', checks: ['在线体验与 API 接入', 'https://librechat.chatgpt5x.com/', 'https://art.chatgpt5x.com/', 'https://aiview.chatgpt5x.com/'] },
-            { path: '/api', checks: ['完整模型目录', 'gpt-6.2-sol', '个型号', 'https://online.chatgpt5x.com/'] },
+            { path: '/', checks: ['指北猫 AI 直通', 'https://librechat.chatgpt5x.com/', 'https://art.chatgpt5x.com/', 'https://aiview.chatgpt5x.com/'] },
+            { path: '/api', checks: ['模型目录与调用价格', 'https://online.chatgpt5x.com/', 'dateTime="' + snapshot.syncedAt + '"'] },
             { path: '/api/docs', checks: ['/v1/models', '/v1/chat/completions'] }
           ];
           const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
           async function check() {
             for (const entry of cases) {
-              const url = base + entry.path + '?release-smoke=' + Date.now();
+              const url = new URL(entry.path, process.env.SITE_URL);
+              url.searchParams.set('release-smoke', String(Date.now()));
               const response = await fetch(url, {
                 headers: { 'Cache-Control': 'no-cache', 'User-Agent': 'Mozilla/5.0 (compatible; site-release-smoke/1.0)' },
                 signal: AbortSignal.timeout(16000)
@@ -79,18 +123,26 @@ jobs:
               for (const match of entry.checks) {
                 if (!html.includes(match)) throw new Error(entry.path + ': missing ' + match);
               }
-              console.log('PASS production ' + entry.path + ' HTTP 200, bytes=' + html.length + ', expected content found');
+              if (entry.path === '/api') {
+                // The full catalog is serialized for the browser's search even though only the first page is rendered.
+                const missing = snapshot.models.filter(({ name }) => !html.includes(JSON.stringify(JSON.stringify(name)).slice(1, -1)));
+                if (missing.length) throw new Error('/api: missing model IDs ' + missing.map(({ name }) => name).join(', '));
+              }
+              console.log('PASS production ' + entry.path + ' HTTP 200');
             }
+            console.log('PASS production snapshot ' + snapshot.syncedAt + ', models=' + snapshot.models.length);
           }
+
           (async () => {
-            let error;
-            for (let attempt = 1; attempt <= 8; attempt++) {
-              try { await check(); console.log('PASS production release smoke'); return; }
-              catch (e) {
-                error = e; console.log('Retry production smoke ' + attempt + ': ' + e.message);
-                if (attempt < 8) await sleep(15000);
+            for (let attempt = 1; attempt <= 24; attempt++) {
+              try {
+                await check();
+                return;
+              } catch (error) {
+                if (attempt === 24) throw error;
+                console.log('Retry production smoke ' + attempt + ': ' + error.message);
+                await sleep(15000);
               }
             }
-            throw error;
-          })().catch(e => { console.error('FAIL production release smoke:', e); process.exitCode = 1; });
+          })().catch(error => { console.error(error); process.exitCode = 1; });
           NODE

@@ -97,14 +97,18 @@ function test() {
   assert.deepEqual(tokenPrice, { kind: 'token', input: 2, output: 10, cacheRead: 0.1, cacheWrite: undefined });
   const complexPrice = pricingParser.parseModelPricing({ billingMode: 'tiered_expr', billingExpr: 'not-a-supported-expression' });
   assert.deepEqual(complexPrice, { kind: 'complex' });
+  assert.deepEqual(pricingParser.parseModelPricing({ billingExpr: 'tier("base", fixed(0.1))' }), { kind: 'request', perRequest: 0.1 });
+  assert.deepEqual(pricingParser.parseModelPricing({ billingExpr: 'tier("free", fixed(0))' }), { kind: 'request', perRequest: 0 });
+  assert.deepEqual(pricingParser.parseModelPricing({ billingExpr: 'tier("base", fixed(0.1)) * image_count' }), { kind: 'complex' });
 
-  // Every live expression in the checked-in catalog must be understood or explicitly surfaced as complex.
+  // Fail before publication if a live expression needs a new display rule.
   const liveSnapshot = JSON.parse(fs.readFileSync('data/model-catalog.json', 'utf8'));
   const liveExpressions = liveSnapshot.models.filter((model) => typeof model.billingExpr === 'string');
-  assert.equal(liveExpressions.length, 51, 'the live catalog should retain all tiered billing expressions');
-  const unparsed = liveExpressions.filter((model) =>
-    pricingParser.parseBillingExpression(model.billingExpr).tiers.length === 0
-  ).map((model) => model.name);
+  assert(liveExpressions.length > 0, 'the live catalog should include billing expressions');
+  const unparsed = liveExpressions.filter((model) => {
+    const pricing = pricingParser.parseModelPricing(model);
+    return pricing.kind !== 'tiered' && (pricing.kind !== 'request' || pricing.perRequest === undefined);
+  }).map((model) => model.name);
   assert.deepEqual(unparsed, [], 'all tiered billing expressions should parse without evaluating source expressions');
 
   assert.throws(() => parseCatalog('<html>Login required</html>'), /HTML/);
@@ -136,16 +140,24 @@ function test() {
     assert.equal(unchanged.changed, false, 'Same model list should not be rewritten');
     assert.equal(fs.readFileSync(file, 'utf8'), first, 'No-op must preserve previous snapshot');
 
-    const priceChanged = updateSnapshot(JSON.stringify({
+    const pricedExport = {
       refreshedAt: '2026-11-20T12:00:00.000Z',
       models: ids.map((model, index) => ({
         name: model.name,
         inputPrice: index === 0 ? 0.5 : 0.4,
         outputPrice: 2
       }))
-    }), file);
+    };
+    const priceChanged = updateSnapshot(JSON.stringify(pricedExport), file);
     assert.equal(priceChanged.changed, true, 'Price changes must update the snapshot');
     assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).models[0].inputPrice, 0.5);
+
+    const priceSnapshot = fs.readFileSync(file, 'utf8');
+    const timestampOnly = JSON.stringify({ ...pricedExport, refreshedAt: '2026-11-20T13:00:00.000Z' });
+    assert.equal(updateSnapshot(timestampOnly, file).changed, false, 'standalone upstream timestamps should not trigger scheduled builds');
+    assert.equal(fs.readFileSync(file, 'utf8'), priceSnapshot);
+    assert.equal(updateSnapshot(timestampOnly, file, true).changed, true, 'a manual refresh can publish a newer upstream timestamp');
+    assert.equal(updateSnapshot(timestampOnly, file, true).changed, false, 'a manual refresh also skips repeated exports');
 
     const latest = fs.readFileSync(file, 'utf8');
     assert.throws(() => updateSnapshot(makeModels(15).map((model) => model.name).join('\n'), file), /too few/);

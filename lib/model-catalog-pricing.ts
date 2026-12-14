@@ -189,6 +189,11 @@ export function parseModelPricing(model: Record<string, unknown>): ModelPricing 
 
   if (expression || model.billingMode === 'tiered_expr') {
     if (!expression) return { kind: 'complex' };
+    // A plain fixed-price tier sets the per-request base price. Expressions
+    // with branches or multipliers need their own display rules.
+    const fixed = expression.trim().match(/^tier\(\s*(?:"[^"\n]*"|'[^'\n]*')\s*,\s*fixed\(\s*(\d+(?:\.\d+)?)\s*\)\s*\)$/);
+    const fixedPrice = fixed ? safeNumber(Number(fixed[1])) : undefined;
+    if (fixedPrice !== undefined) return { kind: 'request', perRequest: fixedPrice };
     const parsed = parseBillingExpression(expression);
     return parsed.tiers.length
       ? { kind: 'tiered', tiers: parsed.tiers, timeVariable: parsed.timeVariable, timeWindows: parsed.timeWindows }

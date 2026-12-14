@@ -214,7 +214,6 @@ function payloadForCompare(snapshot) {
     version: snapshot.version,
     source: snapshot.source,
     upstreamSource: snapshot.upstreamSource,
-    refreshedAt: snapshot.refreshedAt,
     vendors: snapshot.vendors,
     groupRatio: snapshot.groupRatio,
     usableGroups: snapshot.usableGroups,
@@ -222,32 +221,33 @@ function payloadForCompare(snapshot) {
   });
 }
 
-function updateSnapshot(content, filePath = DESTINATION) {
+function updateSnapshot(content, filePath = DESTINATION, refreshSnapshot = false) {
   const snapshot = parseCatalog(content);
   const previous = JSON.parse(fs.readFileSync(filePath, 'utf8'));
   const previousCount = Array.isArray(previous.models) ? previous.models.length : 0;
   if (previousCount && snapshot.models.length < Math.ceil(previousCount * 0.5)) {
     throw new Error('Model count dropped sharply (' + previousCount + ' -> ' + snapshot.models.length + '), preserving last good snapshot');
   }
-  if (payloadForCompare(previous) === payloadForCompare(snapshot)) {
-    return { count: snapshot.models.length, previousCount, changed: false, snapshot: previous };
+  const pricedCount = snapshot.models.filter((model) =>
+    typeof model.billingExpr === 'string' || PRICE_FIELDS.some((field) => typeof model[field] === 'number')
+  ).length;
+  const timestampAdvanced = refreshSnapshot && Date.parse(snapshot.refreshedAt) > Date.parse(previous.refreshedAt);
+  if (!timestampAdvanced && payloadForCompare(previous) === payloadForCompare(snapshot)) {
+    return { count: snapshot.models.length, pricedCount, previousCount, changed: false, snapshot: previous };
   }
 
   const tmpPath = filePath + '.tmp';
   fs.writeFileSync(tmpPath, JSON.stringify(snapshot, null, 2) + '\n', { encoding: 'utf8' });
   fs.renameSync(tmpPath, filePath);
-  const pricedCount = snapshot.models.filter((model) =>
-    typeof model.billingExpr === 'string' || PRICE_FIELDS.some((field) => typeof model[field] === 'number')
-  ).length;
   return { count: snapshot.models.length, pricedCount, previousCount, changed: true, snapshot };
 }
 
 async function main() {
   const url = validateDownloadUrl(process.env.MODEL_CATALOG_DOWNLOAD_URL || DEFAULT_CATALOG_URL);
   const content = await downloadText(url);
-  const result = updateSnapshot(content);
+  const result = updateSnapshot(content, DESTINATION, process.env.MODEL_CATALOG_REFRESH_SNAPSHOT === 'true');
   console.log('Model catalog checked; models=' + result.count +
-    ', priced=' + (result.pricedCount ?? result.snapshot.models.length) +
+    ', priced=' + result.pricedCount +
     ', previous=' + result.previousCount + ', changed=' + result.changed +
     ', refreshedAt=' + result.snapshot.refreshedAt);
 }
