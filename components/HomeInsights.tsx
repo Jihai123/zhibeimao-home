@@ -7,6 +7,7 @@ import type { FeaturedTopic } from '@/src/data/featuredTopics';
 
 const modelBoard='https://news.chatgpt5x.com/ai-rankings/intelligence';
 const external={target:'_blank',rel:'noopener noreferrer'} as const;
+const geminiNeonRankings = new Set(['Gemini 4 Neon (Xhigh)', 'Gemini 4 Neon (High)']);
 type Props={modelFeed:ModelFeed|null;topics:FeaturedTopic[]};
 
 const defaultTopicThumbnails = {
@@ -31,7 +32,23 @@ export function HomeInsights({modelFeed}:Props) {
         {modelFeed ? <>
           <div className="zbm-rank-table" role="table" aria-label="全球 AI 模型综合智能排名">
             <div className="zbm-rank-row zbm-rank-heading" role="row"><span role="columnheader">排名</span><span role="columnheader">模型 / 厂商</span><span role="columnheader">综合评分</span></div>
-            {modelFeed.rows.map((row,index)=><div className="zbm-rank-row" role="row" key={row.model+'-'+index}><span role="cell" className={'zbm-rank-number '+(index<3?'zbm-medal-'+index:'')}>{String(index+1).padStart(2,'0')}</span><span role="cell" className="zbm-rank-model"><strong>{row.model}</strong><small>{row.creator}</small></span><span role="cell" className="zbm-rank-score">{row.intelligence.toFixed(1)}</span></div>)}
+            {modelFeed.rows.map((row, index) => (
+              <div className="zbm-rank-row" role="row" key={row.model + '-' + index}>
+                <span role="cell" className={'zbm-rank-number ' + (index < 3 ? 'zbm-medal-' + index : '')}>
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span role="cell" className="zbm-rank-model">
+                  <strong>{row.model}</strong>
+                  <small>{row.creator}</small>
+                  {geminiNeonRankings.has(row.model) && (
+                    <Link href="/api?model=gemini-4-neon#models" className="zbm-more w-fit !whitespace-normal">
+                      查看 Gemini 4 Neon API 线路与价格
+                    </Link>
+                  )}
+                </span>
+                <span role="cell" className="zbm-rank-score">{row.intelligence.toFixed(1)}</span>
+              </div>
+            ))}
           </div>
           {modelFeed.snapshot && <p className="text-secondary mt-3 text-xs" role="status">当前展示最近有效榜单，暂未取得更新。</p>}
         </>:<p role="status" className="text-secondary rounded-lg border border-white/10 p-4 mt-4 text-sm">榜单暂未更新，请查看完整模型榜。</p>}

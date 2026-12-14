@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Layers3, Search } from 'lucide-react';
 
@@ -276,6 +276,11 @@ export function ModelCatalog({ models, available, syncedAt }: Props) {
   const [keyword, setKeyword] = useState('');
   const [family, setFamily] = useState('全部');
   const [visible, setVisible] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    const model = new URLSearchParams(window.location.search).get('model');
+    if (model) setKeyword(model);
+  }, []);
 
   const groups = useMemo(() => {
     const byName = new Map<string, ListedModel[]>();
