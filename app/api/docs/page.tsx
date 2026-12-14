@@ -183,7 +183,16 @@ export default function ApiDocsPage() {
 
       <section id="first-call" className="mt-10 scroll-mt-24" aria-labelledby="first-call-title">
         <h2 id="first-call-title" className="flex items-center gap-2 text-xl font-bold text-white md:text-2xl"><Terminal className="h-5 w-5 text-cyan-200" /> 02 / 对话接口示例</h2>
-        <p className="mt-3 text-sm leading-7 text-slate-300">以下示例采用 <code className="text-cyan-200">gpt-5.6-terra</code>。调用前请通过模型列表接口确认当前 Key 可用的模型 ID。</p>
+        <ol aria-label="首次调用准备" className="surface-panel mt-3 grid list-decimal gap-x-8 gap-y-3 rounded-xl py-4 pl-9 pr-4 text-sm leading-6 text-slate-300 marker:font-bold marker:text-cyan-200 md:grid-cols-2">
+          <li>
+            <a href="#setup" className="font-semibold text-cyan-200 underline underline-offset-4 hover:text-white">获取 API Key 与基础配置</a>
+            <p>在接入配置中使用「获取 API Key」入口，并查看 Base URL 和请求头。</p>
+          </li>
+          <li>
+            <a href="#models" className="font-semibold text-cyan-200 underline underline-offset-4 hover:text-white">查询当前 Key 可用的模型 ID</a>
+            <p>将示例中的模型 ID 替换为查询返回的完整模型 ID。</p>
+          </li>
+        </ol>
         <div className="mt-5 grid min-w-0 gap-4">
           <div className="surface-panel min-w-0 overflow-hidden rounded-2xl">
             <div className="flex items-center justify-between gap-2 border-b border-white/10 px-5 py-3 text-sm font-semibold text-slate-200"><span>cURL · OpenAI 兼容对话</span><CopyButton text={curlExample} label="复制 cURL" compact /></div>

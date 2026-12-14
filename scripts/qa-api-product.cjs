@@ -283,6 +283,26 @@ async function run() {
       assert.equal(await page.locator('pre').count() >= 3, true, 'expected curl, Python and model query examples');
       assert.equal(await page.locator('#no-code-title').count(), 0, 'API docs must not show online tool cards');
       assert.equal(await page.getByRole('heading', { name: /接入配置/ }).count() >= 1, true, 'API configuration section missing');
+      await page.goto(base + '/api/docs#first-call');
+      const firstCall = page.locator('#first-call');
+      const preparation = firstCall.getByRole('list', { name: '首次调用准备' });
+      const setupStep = preparation.getByRole('link', { name: '获取 API Key 与基础配置' });
+      const modelsStep = preparation.getByRole('link', { name: '查询当前 Key 可用的模型 ID' });
+      const modelIdHint = preparation.getByText('将示例中的模型 ID 替换为查询返回的完整模型 ID。');
+      assert.equal(await setupStep.getAttribute('href'), '#setup', 'first-call setup step must link to the setup section');
+      assert.equal(await modelsStep.getAttribute('href'), '#models', 'first-call model step must link to the model query');
+      assert(await modelIdHint.isVisible(), 'first-call must explain how to replace the example model ID');
+      await page.waitForFunction(() => {
+        const list = document.querySelector('#first-call ol').getBoundingClientRect();
+        const example = document.querySelector('#first-call pre').getBoundingClientRect();
+        return list.top >= 0 && list.bottom <= window.innerHeight && list.bottom <= example.top;
+      });
+      await setupStep.click();
+      await page.waitForURL('**/api/docs#setup');
+      assert(await page.locator('#setup').getByRole('link', { name: '获取 API Key', exact: true }).isVisible());
+      await modelsStep.click();
+      await page.waitForURL('**/api/docs#models');
+      assert(await page.locator('#models').getByRole('heading', { name: /查询模型/ }).isVisible());
       await page.getByText('更多接口路径参考').click();
       assert(await page.getByText('/v1/responses').isVisible(), 'additional API protocol reference should expand');
       const docsWidth = await page.evaluate(() => document.documentElement.scrollWidth);
