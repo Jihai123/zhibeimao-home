@@ -2,8 +2,8 @@
   "version": 2,
   "source": "website-file-export",
   "upstreamSource": "database",
-  "syncedAt": "2026-12-14T03:53:07.891Z",
-  "refreshedAt": "2026-12-14T03:49:25.959Z",
+  "syncedAt": "2026-12-15T13:58:49.929Z",
+  "refreshedAt": "2026-12-15T13:58:49.678Z",
   "vendors": [
     "Anthropic",
     "DeepSeek",
@@ -1294,6 +1294,33 @@
       }
     },
     {
+      "name": "deepseek-v4.1-flash-1214",
+      "displayName": "deepseek-v4.1-flash-1214",
+      "vendor": "DeepSeek",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 0.5 + c * 2 + cr * 0.02)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
       "id": 499,
       "name": "gemini-2.5-flash-image-bs",
       "displayName": "gemini-2.5-flash-image-bs",
@@ -1725,16 +1752,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "gemini"
+        "gemini",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "gemini": {
           "path": "/v1beta/models/{model}:generateContent",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
