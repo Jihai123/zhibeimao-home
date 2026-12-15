@@ -24,7 +24,7 @@ modules.pricing = loadTs('lib/model-catalog-pricing.ts');
 modules.ranking = loadTs('lib/model-ranking.ts');
 modules.catalog = loadTs('lib/model-catalog.ts');
 
-const { orderCatalogModels, isFeaturedModel } = modules.ranking;
+const { findRankedModelGroupId, orderCatalogModels, isFeaturedModel } = modules.ranking;
 const { getPublicModelCatalog } = modules.catalog;
 
 const fixture = [
@@ -74,3 +74,24 @@ assert.equal(catalog.models[1].family, 'Claude');
 assert.equal(catalog.models[2].family, 'Gemini');
 assert.equal(catalog.models[3].family, 'Grok');
 console.log('PASS: latest-version model cards, all 117 preserved, native IDs first, channel aliases last');
+
+const catalogGroups = new Map([
+  'gpt-6.3-astra', 'gpt-6-3-astra', 'gpt-6.2-astra', 'claude-fable-5-2', 'gemini-4-neon'
+].map(id => [id, id]));
+for (const [name, id] of [
+  ['GPT-6.3 Astra (Persistent)', 'gpt-6.3-astra'],
+  ['GPT-6.2 Astra (Max)', 'gpt-6.2-astra'],
+  ['Claude Fable 5.2 (Xhigh, Default Fallback)', 'claude-fable-5-2'],
+  ['Gemini 4 Neon (High)', 'gemini-4-neon'],
+  ['Gemini 4 Neon', 'gemini-4-neon'],
+  ['Claude Fable 5.2 (Unlisted Edition)', undefined],
+  ['GPT-6.3 Astra Mini (Max)', undefined],
+  ['Unknown Model (High)', undefined]
+]) {
+  assert.equal(findRankedModelGroupId(name, catalogGroups), id, name);
+}
+catalogGroups.delete('gemini-4-neon');
+assert.equal(findRankedModelGroupId('Gemini 4 Neon (High)', catalogGroups), undefined);
+catalogGroups.set('new-model-1', 'New-Model-1');
+assert.equal(findRankedModelGroupId('New Model 1 (Max)', catalogGroups), 'New-Model-1');
+console.log('PASS: ranked names resolve only to current catalog groups, with scoring configurations kept separate');

@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import rankingSnapshot from '@/data/home-model-rankings.json';
 import { getPublicModelCatalog } from '@/lib/model-catalog';
+import { findRankedModelGroupId } from '@/lib/model-ranking';
 import { siteLinks } from '@/data/site-links';
 import { featuredTopics } from '@/src/data/featuredTopics';
 
@@ -73,6 +74,11 @@ export async function getHomeContent(now=Date.now()) {
   const day=Math.floor((now+8*3600000)/86400000);
   const week=Math.floor(day/7);
   const catalog=getPublicModelCatalog();
+  const catalogGroups = new Map(catalog.models.map(({ canonicalId }) => [canonicalId.toLowerCase(), canonicalId]));
+  const rankedRows = modelFeed.rows.map((row) => ({
+    ...row,
+    pricingModelId: findRankedModelGroupId(row.model, catalogGroups)
+  }));
   const families=new Set<string>();
   const candidates=catalog.models.filter(m=>{
     if(m.id.includes('/')||m.family==='其他'||families.has(m.family))return false;
@@ -88,5 +94,5 @@ export async function getHomeContent(now=Date.now()) {
   const practical=pinned.practical??practicalPicks[week%practicalPicks.length];
   const remaining=featuredTopics.filter(t=>t.href!==practical.href && !/字节跳动AI|盗脸术|AI京华令/.test(t.title));
   const rotated=remaining.slice(week%Math.max(1,remaining.length)).concat(remaining.slice(0,week%Math.max(1,remaining.length)));
-  return {picks:[pinned.model??modelPick,pinned.tool??toolPick,practical],modelFeed,toolFeed,topics:rotated.slice(0,5)};
+  return {picks:[pinned.model??modelPick,pinned.tool??toolPick,practical],modelFeed:{...modelFeed,rows:rankedRows},toolFeed,topics:rotated.slice(0,5)};
 }
