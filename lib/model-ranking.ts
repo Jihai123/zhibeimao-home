@@ -6,6 +6,20 @@ import { modelFamilies } from '@/data/api-product';
 const familyOrder: string[] = modelFamilies.map((item) => item.name);
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
+const scoringConfiguration = /^(?:default fallback|high|low|max|medium|non-reasoning|persistent|reasoning|xhigh)$/i;
+
+export function findRankedModelGroupId(displayName: string, catalogGroups: ReadonlyMap<string, string>) {
+  const name = displayName.trim();
+  const suffix = /\s+\(([^()]*)\)$/.exec(name);
+  const base = suffix && suffix[1].split(',').every((part) => scoringConfiguration.test(part.trim()))
+    ? name.slice(0, suffix.index)
+    : name;
+  const id = base.toLowerCase().replace(/\s+/g, '-');
+
+  // Some catalog IDs use hyphens between version components displayed with dots.
+  return catalogGroups.get(id) ?? catalogGroups.get(id.replace(/(\d)\.(?=\d)/g, '$1-'));
+}
+
 const versionPatterns: Record<string, RegExp> = {
   GPT: /^(?:gpt-|gpt-image-)(\d+)(?:\.(\d+))?/i,
   Claude: /^claude-[a-z]+-(\d+)(?:[.-](\d+))?/i,
