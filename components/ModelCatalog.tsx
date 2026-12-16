@@ -24,6 +24,10 @@ type ModelGroup = {
 const PAGE_SIZE = 10;
 const choices = ['全部', ...modelFamilies.map((family) => family.name), '其他'];
 
+function normalizeModelSearch(value: string): string {
+  return value.replace(/[\s._-]+/g, '-').replace(/^-|-$/g, '');
+}
+
 // Route order is for comparing one canonical model, not for altering upstream
 // prices, model ranking or availability. Some models have only one route.
 const routePriority: Record<string, number> = {
@@ -302,12 +306,24 @@ export function ModelCatalog({ models, available, syncedAt }: Props) {
 
   const filtered = useMemo(() => {
     const q = keyword.trim().toLowerCase();
-    return groups.filter((group) =>
-      (family === '全部' || group.family === family) &&
-      (!q || group.canonicalId.toLowerCase().includes(q) ||
-        group.family.toLowerCase().includes(q) ||
-        group.variants.some((variant) => variant.id.toLowerCase().includes(q)))
-    );
+    const inFamily = family === '全部' ? groups : groups.filter((group) => group.family === family);
+    if (!q) return inFamily;
+
+    if (q.includes('/')) {
+      const exactRoute = inFamily.find((group) => group.variants.some((variant) => variant.id.toLowerCase() === q));
+      if (exactRoute) return [exactRoute];
+    }
+
+    const normalizedQuery = normalizeModelSearch(q);
+    return inFamily.filter((group) => {
+      const fields = [group.canonicalId, group.family, ...group.variants.map((variant) => variant.id)];
+      return fields.some((field) => {
+        const value = field.toLowerCase();
+        // Match a whole normalized segment so a version like 5.2 cannot match 5.20.
+        return value.includes(q) || (normalizedQuery &&
+          ('-' + normalizeModelSearch(value) + '-').includes('-' + normalizedQuery + '-'));
+      });
+    });
   }, [groups, keyword, family]);
 
   const hasCatalog = available && groups.length > 0;
