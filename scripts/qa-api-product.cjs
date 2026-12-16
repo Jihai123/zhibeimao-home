@@ -202,6 +202,42 @@ async function run() {
       const models = snapshot.models.map((model) => ({ ...model, pricing: parseModelPricing(model) }));
       const countGroups = (rows) => new Set(rows.map((model) => canonicalId(model.name))).size;
 
+      const searchCases = [
+        ['GPT-6.3 Astra', ['gpt-6.3-astra']],
+        ['GPT-6.2 Astra', ['gpt-6.2-astra']],
+        ['Claude Fable 5.2', ['claude-fable-5-2']],
+        ['Gemini 4 Neon', ['gemini-4-neon']],
+        ['DeepSeek V4.1', [...new Set(models.map(({ name }) => canonicalId(name))
+          .filter((name) => /^deepseek-v4[.-]1(?:-|$)/i.test(name)))]],
+        ['  GPT-6.3   ASTRA  ', ['gpt-6.3-astra']],
+        ['GPT 6 3 ASTRA', ['gpt-6.3-astra']],
+        ['gpt_6_3_astra', ['gpt-6.3-astra']],
+        ['fable-5-2', ['claude-fable-5-2']],
+        ['Claude Fable 5.20', []],
+        ['missing-route/Gemini 4 Neon', []]
+      ];
+      for (const [query, expected] of searchCases) {
+        if (query === 'DeepSeek V4.1') assert(expected.length > 0, 'expected DeepSeek V4.1 variants in the catalog');
+        await search.fill(query);
+        const actual = await modelRows.locator(':scope > div code').allTextContents();
+        assert.deepEqual(actual.map(canonicalId).sort(), [...expected].sort(), 'model groups for ' + query);
+      }
+
+      for (const id of ['basic/gpt-6.3-astra', 'standard/gemini-4-neon']) {
+        await search.fill(id);
+        assert.equal(await modelRows.count(), 1, 'full route ID must find one group for ' + id);
+        const details = modelRows.locator('details');
+        await details.locator('summary').click();
+        const routes = await details.locator('code').allTextContents();
+        assert.deepEqual(routes, ['basic/', 'standard/', ''].map((prefix) => prefix + canonicalId(id)));
+        assert(await details.locator('code').getByText(id, { exact: true }).isVisible(), 'show unchanged route ID ' + id);
+      }
+      for (const query of ['   ', '']) {
+        await search.fill(query);
+        assert.equal(await modelRows.count(), 10, 'blank search should restore ten model groups');
+      }
+      console.log('PASS model search', width, '5 display names, separator variants, exact route IDs and reset');
+
       async function searchFor(id) {
         await search.fill(id);
         const row = modelRows.filter({ has: page.locator('code').getByText(id, { exact: true }) });
