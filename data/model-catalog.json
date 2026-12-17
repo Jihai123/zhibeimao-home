@@ -2,8 +2,8 @@
   "version": 2,
   "source": "website-file-export",
   "upstreamSource": "database",
-  "syncedAt": "2026-12-16T08:37:39.905Z",
-  "refreshedAt": "2026-12-16T08:37:39.541Z",
+  "syncedAt": "2026-12-17T00:08:34.455Z",
+  "refreshedAt": "2026-12-17T00:08:34.031Z",
   "vendors": [
     "Anthropic",
     "DeepSeek",
@@ -549,7 +549,7 @@
       "quotaType": 0,
       "completionRatio": 1,
       "billingMode": "tiered_expr",
-      "billingExpr": "len <= 272000 ? tier(\"standard\", p * 8 + c * 40 + cr * 0.4 + cc * 10 + cc1h * 20 + cc12h * 20) : tier(\"long_context\", p * 16 + c * 60 + cr * 0.8 + cc * 20 + cc1h * 40 + cc12h * 40)",
+      "billingExpr": "len <= 272000 ? tier(\"standard\", p * 4 + c * 20 + cr * 0.2 + cc * 5 + cc1h * 10 + cc12h * 10) : tier(\"long_context\", p * 8 + c * 30 + cr * 0.4 + cc * 10 + cc1h * 20 + cc12h * 20)",
       "enabledGroups": [
         "default",
         "vip"
@@ -3987,7 +3987,7 @@
       "quotaType": 0,
       "completionRatio": 1,
       "billingMode": "tiered_expr",
-      "billingExpr": "len <= 272000 ? tier(\"standard\", p * 16 + c * 80 + cr * 0.8 + cc * 20 + cc1h * 40 + cc12h * 40) : tier(\"long_context\", p * 32 + c * 120 + cr * 1.6 + cc * 40 + cc1h * 80 + cc12h * 80)",
+      "billingExpr": "len <= 272000 ? tier(\"standard\", p * 8 + c * 40 + cr * 0.4 + cc * 10 + cc1h * 20 + cc12h * 20) : tier(\"long_context\", p * 16 + c * 60 + cr * 0.8 + cc * 20 + cc1h * 40 + cc12h * 40)",
       "enabledGroups": [
         "default",
         "vip"
