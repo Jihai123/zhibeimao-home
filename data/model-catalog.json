@@ -2,8 +2,8 @@
   "version": 2,
   "source": "website-file-export",
   "upstreamSource": "database",
-  "syncedAt": "2026-12-17T22:08:14.161Z",
-  "refreshedAt": "2026-12-17T22:08:13.926Z",
+  "syncedAt": "2026-12-18T22:01:45.923Z",
+  "refreshedAt": "2026-12-18T22:01:45.574Z",
   "vendors": [
     "Anthropic",
     "DeepSeek",
@@ -1447,16 +1447,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "gemini"
+        "gemini",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "gemini": {
           "path": "/v1beta/models/{model}:generateContent",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -1752,16 +1752,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "gemini",
-        "openai"
+        "openai",
+        "gemini"
       ],
       "endpoints": {
-        "gemini": {
-          "path": "/v1beta/models/{model}:generateContent",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "gemini": {
+          "path": "/v1beta/models/{model}:generateContent",
           "method": "POST"
         }
       }
@@ -2667,45 +2667,6 @@
       }
     },
     {
-      "id": 504,
-      "name": "gpt-image-2.5-flare",
-      "displayName": "gpt-image-2.5-flare",
-      "vendor": "OpenAI",
-      "vendorId": 0,
-      "vendorIcon": "",
-      "vendorDescription": "",
-      "description": "",
-      "icon": "",
-      "tags": [
-        "image"
-      ],
-      "quotaType": 0,
-      "modelRatio": 16,
-      "completionRatio": 3.75,
-      "inputPrice": 32,
-      "outputPrice": 120,
-      "cacheRatio": 0.25,
-      "cachePrice": 8,
-      "enabledGroups": [
-        "default",
-        "vip"
-      ],
-      "supportedEndpointTypes": [
-        "image-generation",
-        "openai"
-      ],
-      "endpoints": {
-        "image-generation": {
-          "path": "/v1/images/generations",
-          "method": "POST"
-        },
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        }
-      }
-    },
-    {
       "id": 496,
       "name": "gpt-image-2.5-flare-c",
       "displayName": "gpt-image-2.5-flare-c",
@@ -2722,45 +2683,6 @@
       "completionRatio": 1,
       "modelPrice": 0.06,
       "requestPrice": 0.06,
-      "enabledGroups": [
-        "default",
-        "vip"
-      ],
-      "supportedEndpointTypes": [
-        "image-generation",
-        "openai"
-      ],
-      "endpoints": {
-        "image-generation": {
-          "path": "/v1/images/generations",
-          "method": "POST"
-        },
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        }
-      }
-    },
-    {
-      "id": 505,
-      "name": "gpt-image-2.5-sunburst",
-      "displayName": "gpt-image-2.5-sunburst",
-      "vendor": "OpenAI",
-      "vendorId": 0,
-      "vendorIcon": "",
-      "vendorDescription": "",
-      "description": "",
-      "icon": "",
-      "tags": [
-        "image"
-      ],
-      "quotaType": 0,
-      "modelRatio": 16,
-      "completionRatio": 3.75,
-      "inputPrice": 32,
-      "outputPrice": 120,
-      "cacheRatio": 0.25,
-      "cachePrice": 8,
       "enabledGroups": [
         "default",
         "vip"
@@ -3360,16 +3282,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -3431,16 +3353,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -3503,16 +3425,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -3542,16 +3464,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
