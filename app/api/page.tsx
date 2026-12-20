@@ -184,6 +184,9 @@ export default async function ApiProductPage() {
             </article>
           ))}
         </div>
+        <Link href="/api/docs#client-setup" className="mt-4 inline-block text-sm leading-6 text-cyan-200 underline underline-offset-4 hover:text-white">
+          Cherry Studio、Chatbox、Cursor 和 Cline 客户端配置指南
+        </Link>
       </section>
 
       <section className="mt-14 rounded-3xl border border-cyan-300/20 bg-gradient-to-r from-violet-950/70 via-slate-900/70 to-cyan-950/55 px-5 py-9 text-center sm:px-10">

@@ -56,11 +56,11 @@ export const apiPageSchema = {
 export const docsPageSchema = {
   '@context': 'https://schema.org',
   '@type': 'TechArticle',
-  headline: 'API 接入文档与快速开始',
-  name: 'API 接入文档与快速开始｜指北猫',
+  headline: 'OpenAI 兼容 API 接入文档与客户端配置',
+  name: 'OpenAI 兼容 API 接入文档与客户端配置｜指北猫',
   url: `${SITE_URL}/api/docs`,
   description:
-    '配置 API Base URL 与 Key，查询可用模型，使用 OpenAI SDK、curl、Python 示例发起首次调用，并了解接口格式与常见问题。',
+    '在 Cherry Studio、Chatbox、Cursor 或 Cline 中填写 Base URL、API Key 和完整模型 ID，完成首次调用。附 curl 与 Python 示例及 401、404 排查步骤。',
   inLanguage: 'zh-CN',
   publisher: { '@type': 'Organization', name: '指北猫', url: SITE_URL },
   isPartOf: { '@type': 'WebSite', name: '指北猫', url: SITE_URL }
