@@ -17,12 +17,12 @@ import {
 } from '@/lib/structured-data';
 
 export const metadata: Metadata = {
-  title: 'API 接入文档与快速开始｜指北猫',
-  description: '智享AI API 开发者接入文档：配置 API Base URL 与 Key，查询可用模型和余额，复制 OpenAI SDK、curl、Python 等示例，并了解不同模型格式、调用能力及常见问题。',
+  title: docsPageSchema.name,
+  description: docsPageSchema.description,
   alternates: { canonical: 'https://www.zhibeimao.com/api/docs' },
   openGraph: {
-    title: 'API 接入文档与快速开始｜指北猫',
-    description: '配置 API Base URL 与 Key，查询可用模型，复制 OpenAI SDK、curl 与 Python 示例，查看接口参考和接入常见问题。',
+    title: docsPageSchema.name,
+    description: docsPageSchema.description,
     url: 'https://www.zhibeimao.com/api/docs',
     type: 'article',
     siteName: '指北猫',
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'API 接入文档与快速开始｜指北猫',
-    description: 'OpenAI 兼容接口配置、调用示例、模型查询与接入常见问题。'
+    title: docsPageSchema.name,
+    description: docsPageSchema.description
   }
 };
 
@@ -126,7 +126,7 @@ export default function ApiDocsPage() {
         <div className="mb-4 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-cyan-300">
           <BookOpen className="h-4 w-4" /> API DOCUMENTATION
         </div>
-        <h1 className="text-3xl font-bold text-white md:text-5xl">快速接入与接口参考</h1>
+        <h1 className="text-3xl font-bold text-white md:text-5xl">{docsPageSchema.headline}</h1>
         <p className="mt-4 text-sm leading-7 text-slate-300 md:text-base">
           配置您的 API Key 和统一接口地址，即可通过 OpenAI 兼容格式访问模型服务。以下提供基本接入步骤、客户端配置和接口参考。
         </p>
@@ -208,7 +208,10 @@ export default function ApiDocsPage() {
 
       <section id="client-setup" className="mt-10 scroll-mt-24" aria-labelledby="client-setup-title">
         <h2 id="client-setup-title" className="text-xl font-bold text-white md:text-2xl">03 / AI 客户端快速配置</h2>
-        <p className="mt-3 text-sm leading-7 text-slate-300">Chatbox、Cherry Studio 等支持自定义 OpenAI 兼容服务的客户端，可参考以下字段配置。不同版本的菜单名称可能略有差异。</p>
+        <p className="mt-3 text-sm leading-7 text-slate-300">
+          先在<StoreAttributionLink placement="api_docs" target="_blank" rel="noopener noreferrer" className="text-cyan-200 underline underline-offset-4">智享AI商城购买 API Key</StoreAttributionLink>，再到
+          <Link href="/api#models" className="text-cyan-200 underline underline-offset-4">模型目录</Link>搜索模型名称。展开结果，复制所选线路的完整模型 ID，保留原有的 <code>basic/</code> 或 <code>standard/</code> 前缀。用下方的模型查询确认当前 Key 可用的 ID。
+        </p>
         <div className="surface-panel mt-4 overflow-hidden rounded-2xl">
           {[
             { name: '服务商类型', value: 'OpenAI Compatible / 自定义 OpenAI' },
@@ -222,6 +225,27 @@ export default function ApiDocsPage() {
             </div>
           ))}
         </div>
+        <div className="mt-4 grid gap-3 text-sm leading-7 text-slate-300 md:grid-cols-2">
+          {[
+            ['Cherry Studio', '在「设置 → 模型服务」添加 OpenAI 兼容服务，填写 API 密钥和 API 地址。启用服务，添加模型时把完整 ID 填入模型 ID 栏。'],
+            ['Chatbox', '在「设置 → 模型提供方」添加自定义提供方，选择 OpenAI API 兼容格式。填写 API Key 和 API Host，在模型列表中添加完整 ID。'],
+            ['Cursor', '打开 Settings → Models，在 API Keys 下填写 OpenAI API Key。若版本支持，打开 Override OpenAI Base URL，填入上表地址并添加完整模型 ID。覆盖地址可能影响其他模型，请先记下原设置。'],
+            ['Cline', '打开设置，在 API Provider 中选择 OpenAI Compatible。依次填写 Base URL、API Key 和 Model ID，保存后检查当前模式选用的模型。']
+          ].map(([client, steps]) => (
+            <div key={client} className="surface-panel min-w-0 rounded-2xl p-5">
+              <h3 className="font-bold text-white">{client}</h3>
+              <p className="mt-1">{steps}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-sm leading-7 text-slate-300">
+          保存后新建对话，选中刚添加的模型，发送「请回复 OK」。若客户端不支持自定义地址或模型，可用
+          <Link href="#first-call" className="text-cyan-200 underline underline-offset-4">首次调用示例</Link>单独验证接口。
+        </p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-7 text-slate-300">
+          <li>401：检查当前服务的 API Key 栏，只粘贴密钥本身，去掉多余空格和 Bearer 前缀。</li>
+          <li>404：检查完整模型 ID 和请求路径。聊天补全路径应为 <code className="break-all">/v1/chat/completions</code>。若客户端自动补上 /v1，主机栏只填域名和协议，避免重复。</li>
+        </ul>
       </section>
 
       <section id="models" className="mt-10 scroll-mt-24" aria-labelledby="model-list">
