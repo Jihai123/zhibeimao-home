@@ -223,13 +223,41 @@ async function run() {
         assert.deepEqual(actual.map(canonicalId).sort(), [...expected].sort(), 'model groups for ' + query);
       }
 
-      for (const id of ['basic/gpt-6.3-astra', 'standard/gemini-4-neon']) {
+      const routeGroups = new Map();
+      for (const { name } of models) {
+        const key = canonicalId(name);
+        if (!routeGroups.has(key)) routeGroups.set(key, []);
+        routeGroups.get(key).push(name);
+      }
+      const priority = (id) => {
+        if (/^basic\//i.test(id)) return 0;
+        if (/^standard\//i.test(id)) return 1;
+        return id === canonicalId(id) ? 2 : 3;
+      };
+      const samples = new Map();
+      function addSample(key, preferredId) {
+        const ids = routeGroups.get(key);
+        assert(ids?.length, 'missing catalog sample ' + key);
+        assert.equal(new Set(ids).size, ids.length, 'duplicate catalog route for ' + key);
+        const expected = [...ids].sort((a, b) => priority(a) - priority(b));
+        samples.set(ids.includes(preferredId) ? preferredId : expected[0], expected);
+      }
+      addSample('gpt-6.3-astra', 'basic/gpt-6.3-astra');
+      addSample('gemini-4-neon', 'standard/gemini-4-neon');
+      for (const size of [2, 3]) {
+        if ([...samples.values()].some((ids) => ids.length === size)) continue;
+        const sample = [...routeGroups].find(([, ids]) => ids.length === size);
+        assert(sample, 'missing ' + size + '-route catalog sample');
+        addSample(sample[0]);
+      }
+      for (const [id, expected] of samples) {
         await search.fill(id);
         assert.equal(await modelRows.count(), 1, 'full route ID must find one group for ' + id);
         const details = modelRows.locator('details');
         await details.locator('summary').click();
         const routes = await details.locator('code').allTextContents();
-        assert.deepEqual(routes, ['basic/', 'standard/', ''].map((prefix) => prefix + canonicalId(id)));
+        assert.equal(new Set(routes).size, routes.length, 'duplicate rendered route for ' + id);
+        assert.deepEqual(routes, expected, 'ordered route IDs for ' + id);
         assert(await details.locator('code').getByText(id, { exact: true }).isVisible(), 'show unchanged route ID ' + id);
       }
       for (const query of ['   ', '']) {
@@ -249,7 +277,8 @@ async function run() {
       const standard = models.find(({ name }) =>
         name.startsWith('standard/') && models.some((model) => model.name === 'basic/' + canonicalId(name))
       );
-      if (standard) {
+      assert(standard, 'missing standard/basic comparison sample');
+      {
         const group = await searchFor(standard.name);
         assert.equal(await group.locator('code').first().innerText(), standard.name, 'prefer the standard route in the summary');
         await group.locator('summary').click();
