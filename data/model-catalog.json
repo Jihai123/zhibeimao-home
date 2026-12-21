@@ -2,8 +2,8 @@
   "version": 2,
   "source": "website-file-export",
   "upstreamSource": "database",
-  "syncedAt": "2026-12-18T22:01:45.923Z",
-  "refreshedAt": "2026-12-18T22:01:45.574Z",
+  "syncedAt": "2026-12-21T12:47:20.112Z",
+  "refreshedAt": "2026-12-21T12:47:19.901Z",
   "vendors": [
     "Anthropic",
     "DeepSeek",
@@ -339,8 +339,8 @@
       }
     },
     {
-      "name": "basic/gemini-4-hydrogen",
-      "displayName": "basic/gemini-4-hydrogen",
+      "name": "basic/gemini-helium",
+      "displayName": "basic/gemini-helium",
       "vendor": "Google",
       "vendorIcon": "",
       "vendorDescription": "",
@@ -356,48 +356,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "gemini",
-        "openai"
+        "openai",
+        "gemini"
       ],
       "endpoints": {
-        "gemini": {
-          "path": "/v1beta/models/{model}:generateContent",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
           "method": "POST"
-        }
-      }
-    },
-    {
-      "name": "basic/gemini-4-neon",
-      "displayName": "basic/gemini-4-neon",
-      "vendor": "Google",
-      "vendorIcon": "",
-      "vendorDescription": "",
-      "description": "",
-      "icon": "",
-      "tags": [],
-      "quotaType": 0,
-      "completionRatio": 1,
-      "billingMode": "tiered_expr",
-      "billingExpr": "tier(\"base\", p * 3 + c * 15 + cr * 0.15)",
-      "enabledGroups": [
-        "default",
-        "vip"
-      ],
-      "supportedEndpointTypes": [
-        "gemini",
-        "openai"
-      ],
-      "endpoints": {
+        },
         "gemini": {
           "path": "/v1beta/models/{model}:generateContent",
-          "method": "POST"
-        },
-        "openai": {
-          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -757,16 +725,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -831,16 +799,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -868,16 +836,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -944,16 +912,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -981,16 +949,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -1050,16 +1018,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -1411,16 +1379,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "gemini",
-        "openai"
+        "openai",
+        "gemini"
       ],
       "endpoints": {
-        "gemini": {
-          "path": "/v1beta/models/{model}:generateContent",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "gemini": {
+          "path": "/v1beta/models/{model}:generateContent",
           "method": "POST"
         }
       }
@@ -1733,6 +1701,38 @@
       }
     },
     {
+      "name": "gemini-helium",
+      "displayName": "gemini-helium",
+      "vendor": "Google",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 6 + c * 30 + cr * 0.3)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "gemini",
+        "openai"
+      ],
+      "endpoints": {
+        "gemini": {
+          "path": "/v1beta/models/{model}:generateContent",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
       "name": "gemini-nano-banana-2.1-bs",
       "displayName": "gemini-nano-banana-2.1-bs",
       "vendor": "Google",
@@ -1752,16 +1752,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "gemini"
+        "gemini",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "gemini": {
           "path": "/v1beta/models/{model}:generateContent",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -3321,16 +3321,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -3353,16 +3353,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -3390,16 +3390,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -3425,16 +3425,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -3496,16 +3496,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -3672,6 +3672,33 @@
           "path": "/v1beta/models/{model}:generateContent",
           "method": "POST"
         },
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "standard/gemini-helium",
+      "displayName": "standard/gemini-helium",
+      "vendor": "Google",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 3 + c * 15 + cr * 0.15)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
         "openai": {
           "path": "/v1/chat/completions",
           "method": "POST"
