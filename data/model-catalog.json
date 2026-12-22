@@ -2,8 +2,8 @@
   "version": 2,
   "source": "website-file-export",
   "upstreamSource": "database",
-  "syncedAt": "2026-12-21T12:47:20.112Z",
-  "refreshedAt": "2026-12-21T12:47:19.901Z",
+  "syncedAt": "2026-12-22T23:10:39.231Z",
+  "refreshedAt": "2026-12-22T23:10:38.995Z",
   "vendors": [
     "Anthropic",
     "DeepSeek",
@@ -619,16 +619,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -651,16 +651,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -725,16 +725,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -762,16 +762,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -873,16 +873,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -912,16 +912,43 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
+      ],
+      "endpoints": {
+        "anthropic": {
+          "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "claude-opus-5-6",
+      "displayName": "claude-opus-5-6",
+      "vendor": "Anthropic",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 16 + c * 80 + cr * 0.8 + cc * 20 + cc1h * 32)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
       ],
       "endpoints": {
         "openai": {
           "path": "/v1/chat/completions",
-          "method": "POST"
-        },
-        "anthropic": {
-          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -1026,6 +1053,33 @@
           "path": "/v1/messages",
           "method": "POST"
         },
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
+      "name": "claude-sonnet-5-6",
+      "displayName": "claude-sonnet-5-6",
+      "vendor": "Anthropic",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 8 + c * 40 + cr * 0.8 + cc * 10 + cc1h * 16)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
         "openai": {
           "path": "/v1/chat/completions",
           "method": "POST"
@@ -1379,16 +1433,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "gemini"
+        "gemini",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "gemini": {
           "path": "/v1beta/models/{model}:generateContent",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -3321,16 +3375,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -3390,16 +3444,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -3440,6 +3494,33 @@
       }
     },
     {
+      "name": "standard/claude-opus-5-6",
+      "displayName": "standard/claude-opus-5-6",
+      "vendor": "Anthropic",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 8 + c * 40 + cr * 0.4 + cc * 10 + cc1h * 16)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        }
+      }
+    },
+    {
       "name": "standard/claude-sonnet-5",
       "displayName": "standard/claude-sonnet-5",
       "vendor": "Anthropic",
@@ -3464,16 +3545,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -3496,14 +3577,41 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
+        "openai": {
+          "path": "/v1/chat/completions",
+          "method": "POST"
+        },
         "anthropic": {
           "path": "/v1/messages",
           "method": "POST"
-        },
+        }
+      }
+    },
+    {
+      "name": "standard/claude-sonnet-5-6",
+      "displayName": "standard/claude-sonnet-5-6",
+      "vendor": "Anthropic",
+      "vendorIcon": "",
+      "vendorDescription": "",
+      "description": "",
+      "icon": "",
+      "tags": [],
+      "quotaType": 0,
+      "completionRatio": 1,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 4 + c * 20 + cr * 0.4 + cc * 5 + cc1h * 8)",
+      "enabledGroups": [
+        "default",
+        "vip"
+      ],
+      "supportedEndpointTypes": [
+        "openai"
+      ],
+      "endpoints": {
         "openai": {
           "path": "/v1/chat/completions",
           "method": "POST"
