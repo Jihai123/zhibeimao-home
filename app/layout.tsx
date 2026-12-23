@@ -17,6 +17,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+
   return (
     <html lang="zh-CN">
       <body className="bg-slate-950 text-slate-100 antialiased">
@@ -44,6 +46,26 @@ export default function RootLayout({
             })();
           `}
         </Script>
+        {gaMeasurementId && /^G-[A-Za-z0-9]+$/.test(gaMeasurementId) && (
+          <Script id="ga4" strategy="afterInteractive">
+            {`
+              (function() {
+                if (window.location.hostname !== "www.zhibeimao.com") return;
+
+                var id = ${JSON.stringify(gaMeasurementId)};
+                window.dataLayer = window.dataLayer || [];
+                window.gtag = function() { window.dataLayer.push(arguments); };
+                window.gtag('js', new Date());
+                window.gtag('config', id);
+
+                var script = document.createElement("script");
+                script.async = true;
+                script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+                document.head.appendChild(script);
+              })();
+            `}
+          </Script>
+        )}
       </body>
     </html>
   );
