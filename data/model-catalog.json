@@ -2,8 +2,8 @@
   "version": 2,
   "source": "website-file-export",
   "upstreamSource": "database",
-  "syncedAt": "2026-12-24T22:58:35.964Z",
-  "refreshedAt": "2026-12-24T22:58:35.634Z",
+  "syncedAt": "2026-12-26T21:53:59.231Z",
+  "refreshedAt": "2026-12-26T21:53:59.006Z",
   "vendors": [
     "Anthropic",
     "DeepSeek",
@@ -233,43 +233,6 @@
       }
     },
     {
-      "name": "basic/gemini-3.8-flash",
-      "displayName": "basic/gemini-3.8-flash",
-      "vendor": "Google",
-      "vendorIcon": "",
-      "vendorDescription": "",
-      "description": "",
-      "icon": "",
-      "tags": [],
-      "quotaType": 0,
-      "modelRatio": 0.375,
-      "completionRatio": 5,
-      "inputPrice": 0.75,
-      "outputPrice": 3.75,
-      "cacheRatio": 0.1,
-      "cachePrice": 0.07500000000000001,
-      "billingMode": "tiered_expr",
-      "billingExpr": "tier(\"base\", p * 0.75 + c * 3.75 + cr * 0.075)",
-      "enabledGroups": [
-        "default",
-        "vip"
-      ],
-      "supportedEndpointTypes": [
-        "gemini",
-        "openai"
-      ],
-      "endpoints": {
-        "gemini": {
-          "path": "/v1beta/models/{model}:generateContent",
-          "method": "POST"
-        },
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        }
-      }
-    },
-    {
       "name": "basic/gemini-4-argon",
       "displayName": "basic/gemini-4-argon",
       "vendor": "Google",
@@ -356,16 +319,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "gemini"
+        "gemini",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "gemini": {
           "path": "/v1beta/models/{model}:generateContent",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -619,16 +582,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -651,16 +614,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -688,16 +651,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -762,16 +725,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -912,16 +875,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -976,16 +939,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -1013,16 +976,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -3375,16 +3338,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
@@ -3407,16 +3370,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "anthropic",
-        "openai"
+        "openai",
+        "anthropic"
       ],
       "endpoints": {
-        "anthropic": {
-          "path": "/v1/messages",
-          "method": "POST"
-        },
         "openai": {
           "path": "/v1/chat/completions",
+          "method": "POST"
+        },
+        "anthropic": {
+          "path": "/v1/messages",
           "method": "POST"
         }
       }
@@ -3444,16 +3407,16 @@
         "vip"
       ],
       "supportedEndpointTypes": [
-        "openai",
-        "anthropic"
+        "anthropic",
+        "openai"
       ],
       "endpoints": {
-        "openai": {
-          "path": "/v1/chat/completions",
-          "method": "POST"
-        },
         "anthropic": {
           "path": "/v1/messages",
+          "method": "POST"
+        },
+        "openai": {
+          "path": "/v1/chat/completions",
           "method": "POST"
         }
       }
