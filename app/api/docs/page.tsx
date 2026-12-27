@@ -255,6 +255,7 @@ export default function ApiDocsPage() {
           <p className="mt-3 text-sm leading-7 text-slate-300">
             同名模型可能同时提供 <code className="text-cyan-200">basic/</code>、<code className="text-cyan-200">standard/</code> 和无前缀线路，费用可能相差数倍。
             首次使用先在 <Link href="/api#models" className="text-cyan-200 underline underline-offset-4">模型价格目录</Link> 对比，并填写完整的模型 ID。
+            也可先用 <Link href="/api/calculator" className="text-cyan-200 underline">API 价格计算器</Link> 估算用量。
             基础线路适合日常任务，偶尔可能出现响应波动；如遇问题可尝试其他可用线路。
           </p>
           <div className="mt-4 overflow-hidden rounded-xl bg-slate-950/80">

@@ -161,6 +161,7 @@ export default async function ApiProductPage() {
 
       <CreditPricingSection />
 
+      <Link href="/api/calculator" className="mt-6 inline-block text-cyan-200 underline">用 API 价格计算器对比线路成本</Link>
       <ModelCatalog models={catalog.models} available={catalog.available} syncedAt={catalog.syncedAt} />
 
       <section className="mt-16 scroll-mt-24" id="quickstart" aria-labelledby="start-title">
