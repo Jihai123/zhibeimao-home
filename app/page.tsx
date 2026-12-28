@@ -103,7 +103,7 @@ export default async function HomePage() {
       <section className="zbm-section" id="api-access" aria-label="统一 API 接入"><div className="zbm-wrap">
         <SectionTitle title="指北猫 API" description="面向开发者与 AI 应用的统一模型服务。"/>
         <div className="zbm-api-panel">
-          <div><div className="zbm-kicker">OPENAI COMPATIBLE</div><h3>一个 Key，<br/>连接主流 AI 模型。</h3><p>连接 GPT、Claude、Gemini 等主流模型系列，支持国内网络便捷接入。10 元起按量体验多模型 API，支持免费算价与旗舰价格对比。</p><div className="zbm-actions"><Link href="/api" className="zbm-button zbm-primary">查看模型与价格 <ArrowRight size={17}/></Link><Link href="/api/docs" className="zbm-button zbm-secondary">查看接入文档</Link></div></div>
+          <div><div className="zbm-kicker">OPENAI COMPATIBLE</div><h3>一个 Key，<br/>连接主流 AI 模型。</h3><p>连接 GPT、Claude、Gemini 等主流模型系列，支持国内网络便捷接入。美元额度可用人民币购买，按需选择模型线路与调用成本。</p><div className="zbm-actions"><Link href="/api" className="zbm-button zbm-primary">查看模型与价格 <ArrowRight size={17}/></Link><Link href="/api/docs" className="zbm-button zbm-secondary">查看接入文档</Link></div></div>
           <div className="zbm-code"><div className="zbm-code-head"><i/><i/><i/><span>API / ENDPOINT</span></div><p>Base URL</p><code>https://api.zhibeimao.com/v1</code><CopyEndpoint/><div className="zbm-route-row"><span><Globe size={13}/> 国内便捷接入</span><span><Layers3 size={13}/> 海外主流模型</span><span><Wallet size={13}/> 优惠额度</span><span><Code2 size={13}/> OpenAI 兼容</span></div></div>
         </div>
         <Link href="/api/calculator" className="zbm-more">按 Token 估算 API 调用成本 →</Link>
