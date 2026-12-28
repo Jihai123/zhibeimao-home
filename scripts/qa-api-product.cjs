@@ -116,7 +116,7 @@ async function run() {
       'sitemap.xml is missing canonical URL: ' + pagePath);
   }
   console.log('PASS: SEO discovery endpoints and four canonical sitemap URLs');
-  const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' }), headless: true, args: ['--no-sandbox'] });
   try {
     await verifyBaiduAnalytics(browser);
     for (const width of [320, 390, 1280]) {
@@ -174,6 +174,32 @@ async function run() {
       const quickCallNav = overview.getByRole('link', { name: '打开快速调用示例' });
       assert.equal(await modelNav.getAttribute('href'), '#models', 'model overview card should link to model catalog');
       assert.equal(await quickCallNav.getAttribute('href'), '/api/docs#first-call', 'quick call overview card should link to code examples');
+
+      const featured = page.locator('#featured-pricing');
+      const cards = await featured.locator('li').allInnerTexts();
+      assert.deepEqual(cards.map(text => text.replace(/\s/g, '')), [
+        '¥10买$3约¥3.33/$1', '¥16买$5约¥3.20/$1', '¥30买$10约¥3.00/$1', '¥55买$20约¥2.75/$1'
+      ]);
+      assert(await featured.getByText('公开参考价，实时售价与库存以商城页面为准').isVisible());
+      assert.equal(await featured.locator('a[href^="https://online.chatgpt5x.com/"]').count(), 1);
+      const { presets, ratesFor } = require('../lib/api-cost-estimator.ts');
+      const number = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 8 });
+      for (const [id, name] of presets) {
+        const expected = [];
+        for (const prefix of ['', 'standard/', 'basic/']) {
+          const row = snapshot.models.find(item => item.name === prefix + id);
+          if (!row) continue;
+          const rates = ratesFor({ id: row.name, pricing: parseModelPricing(row) }, row.billingExpr);
+          if (rates.status !== 'ok') continue;
+          expected.push([prefix.slice(0, -1) || '默认', ...[rates.input, rates.output,
+            rates.input + rates.output / 5].map(value => number.format(value))]);
+        }
+        const table = featured.locator('table').filter({ hasText: name });
+        assert.equal(await table.count(), expected.length ? 1 : 0);
+        const actual = await table.locator('tbody tr').evaluateAll(rows =>
+          rows.map(row => Array.from(row.cells, cell => cell.textContent)));
+        assert.deepEqual(actual, expected, name);
+      }
 
       const pricing = page.locator('#pricing');
       assert(await pricing.getByRole('heading', { name: '美元 API 额度，人民币优惠购买' }).isVisible(), 'credit pricing must remain visible');
@@ -417,6 +443,17 @@ async function run() {
         }, null, { timeout: 5000 });
         const docsTagged = await page.locator('main a[href^="https://online.chatgpt5x.com/"]').first().getAttribute('href');
         assert(docsTagged.includes('utm_content=nav_dropdown'), 'first referral attribution lost on internal navigation');
+      }
+      await visit(page, '/api', 'featured-filters-' + width);
+      const started = await page.evaluate(() => performance.timeOrigin);
+      for (const link of await featured.locator('caption a').all()) {
+        const url = new URL(await link.getAttribute('href'), base);
+        assert.equal(url.hash, '#models');
+        await link.click();
+        await page.waitForURL(url.href);
+        await page.waitForFunction(id => document.querySelector('#models input').value === id,
+          url.searchParams.get('model'));
+        assert.equal(await page.evaluate(() => performance.timeOrigin), started, 'filter must not reload the page');
       }
       await page.close();
     }

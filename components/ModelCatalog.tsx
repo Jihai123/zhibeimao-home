@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { ArrowRight, Layers3, Search } from 'lucide-react';
 
 import { modelFamilies } from '@/data/api-product';
@@ -276,14 +277,22 @@ function ModelRow({ group }: { group: ModelGroup }) {
   );
 }
 
+// Keep the catalog server-rendered while following same-page links and browser history.
+function ModelQuery({ onChange }: { onChange: (value: string) => void }) {
+  const model = useSearchParams()?.get('model') ?? '';
+  useEffect(() => { onChange(model); }, [model, onChange]);
+  return null;
+}
+
 export function ModelCatalog({ models, available, syncedAt }: Props) {
   const [keyword, setKeyword] = useState('');
   const [family, setFamily] = useState('全部');
   const [visible, setVisible] = useState(PAGE_SIZE);
 
-  useEffect(() => {
-    const model = new URLSearchParams(window.location.search).get('model');
-    if (model) setKeyword(model);
+  const applyFilter = useCallback((model: string) => {
+    setKeyword(model);
+    setFamily('全部');
+    setVisible(PAGE_SIZE);
   }, []);
 
   const groups = useMemo(() => {
@@ -330,6 +339,7 @@ export function ModelCatalog({ models, available, syncedAt }: Props) {
 
   return (
     <section className="mt-14 scroll-mt-24" id="models" aria-labelledby="model-catalog-title">
+      <Suspense fallback={null}><ModelQuery onChange={applyFilter} /></Suspense>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 max-w-3xl">
           <p className="text-xs font-semibold tracking-[0.16em] text-cyan-300">MODEL PRICING</p>
