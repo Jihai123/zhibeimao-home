@@ -45,10 +45,10 @@ export function breadcrumbSchema(items: Array<{ name: string; url: string }>) {
 export const apiPageSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
-  name: 'Claude、GPT、Gemini API 价格对比｜10 元起按量接入',
+  name: '智享AI API｜统一模型 API 接入服务',
   url: `${SITE_URL}/api`,
   description:
-    '10 元购买 $3 通用 Key 额度，对比旗舰模型各线路的输入输出价格，按 Token 免费试算消耗，使用 OpenAI 兼容接口完成首次调用。',
+    'OpenAI 兼容接口和多模型统一接入，展示模型目录、输入输出计价方式及开发接入示例。',
   inLanguage: 'zh-CN',
   isPartOf: { '@type': 'WebSite', name: '指北猫', url: SITE_URL }
 };
