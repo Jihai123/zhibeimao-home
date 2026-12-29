@@ -119,8 +119,8 @@ async function run() {
   const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' }), headless: true, args: ['--no-sandbox'] });
   try {
     await verifyBaiduAnalytics(browser);
-    for (const width of [320, 390, 1280]) {
-      const page = await browser.newPage({ viewport: { width, height: 844 }, deviceScaleFactor: 1 });
+    for (const width of [320, 375, 390, 1280]) {
+      const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 844 }, deviceScaleFactor: 1 });
       const isMobile = width < 768;
 
       await visit(page, '/', 'home-' + width);
@@ -155,6 +155,16 @@ async function run() {
       }
 
       await visit(page, '/api', 'api-' + width);
+      const heroCalculator = page.locator('main > section').first()
+        .getByRole('link', { name: '免费估算成本 · 无需 Key' });
+      assert(await heroCalculator.isVisible());
+      assert.equal(await heroCalculator.getAttribute('href'), '/api/calculator');
+      if (width === 375) {
+        const box = await heroCalculator.boundingBox();
+        assert(box.y >= 0 && box.y < 700 && box.y + box.height <= page.viewportSize().height);
+        assert(box.x >= 0 && box.x + box.width <= width);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
       const publicCopy = await page.locator('main').innerText();
       for (const forbidden of [
         'HTTP 200 已实测', '已完成的实际验证', '反代', '临时域名',
