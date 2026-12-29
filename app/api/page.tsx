@@ -102,7 +102,9 @@ export default async function ApiProductPage() {
               </Link>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400">
-              <span>支持多种使用额度及模型系列</span>
+              <Link href="/api/calculator" className="inline-flex min-h-8 items-center gap-1 font-semibold text-cyan-200 hover:underline">
+                免费估算成本 · 无需 Key <ArrowRight className="h-3 w-3" />
+              </Link>
               <a href={siteLinks.apiKeyBalance} target="_blank" rel="noopener noreferrer" className="font-semibold text-cyan-200 hover:text-white">查询 Key 余额 <ArrowUpRight className="inline h-3 w-3" /></a>
             </div>
           </div>
