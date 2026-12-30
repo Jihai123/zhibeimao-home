@@ -24,7 +24,7 @@ export function CreditPricingSection() {
             美元 API 额度，人民币优惠购买
           </h2>
           <p className="mt-4 text-sm leading-8 text-slate-300">
-            额度以美元标注，购买只需付人民币。三档套餐明码标价，让你清楚知道每笔钱能买到多少美元额度。
+            额度以美元标注，购买只需付人民币。三档套餐明码标价。支持支付宝扫码 · 即买即发。
           </p>
           <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
             <p className="text-xs text-slate-400">最低每 $1 美元额度的购入成本</p>

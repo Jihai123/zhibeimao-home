@@ -213,6 +213,7 @@ async function run() {
 
       const pricing = page.locator('#pricing');
       assert(await pricing.getByRole('heading', { name: '美元 API 额度，人民币优惠购买' }).isVisible(), 'credit pricing must remain visible');
+      assert(await pricing.getByText('支持支付宝扫码 · 即买即发').isVisible(), 'payment and delivery notice must be visible');
       const catalog = page.locator('#models');
       assert(await catalog.getByRole('heading', { name: '模型目录与调用价格' }).isVisible(), 'model pricing catalog must exist');
       assert(await catalog.getByText(/价格单位说明/).isVisible(), 'model price unit explanation must be visible');
