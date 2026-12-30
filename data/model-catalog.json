@@ -2,8 +2,8 @@
   "version": 2,
   "source": "website-file-export",
   "upstreamSource": "database",
-  "syncedAt": "2026-12-26T21:53:59.231Z",
-  "refreshedAt": "2026-12-26T21:53:59.006Z",
+  "syncedAt": "2026-12-30T23:39:24.211Z",
+  "refreshedAt": "2026-12-30T23:39:23.937Z",
   "vendors": [
     "Anthropic",
     "DeepSeek",
@@ -4068,6 +4068,8 @@
       "completionRatio": 1,
       "inputPrice": 0.52,
       "outputPrice": 0.52,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 1 + c * 1)",
       "enabledGroups": [
         "default",
         "vip"
@@ -4096,6 +4098,8 @@
       "completionRatio": 1,
       "inputPrice": 0.08,
       "outputPrice": 0.08,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 1 + c * 1)",
       "enabledGroups": [
         "default",
         "vip"
@@ -4124,6 +4128,8 @@
       "completionRatio": 1,
       "inputPrice": 0.4,
       "outputPrice": 0.4,
+      "billingMode": "tiered_expr",
+      "billingExpr": "tier(\"base\", p * 1 + c * 1)",
       "enabledGroups": [
         "default",
         "vip"
